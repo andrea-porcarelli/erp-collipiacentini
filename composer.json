@@ -5,8 +5,15 @@
     "description": "The skeleton application for the Laravel framework.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "git@github.com:andrea-porcarelli/laravel-system-tools.git"
+        }
+    ],
     "require": {
         "php": "^8.2",
+        "andreaporcarelli/laravel-system-tools": "dev-main",
         "barryvdh/laravel-dompdf": "^3.1",
         "chillerlan/php-qrcode": "^6.0",
         "fatturaelettronicaphp/fattura-elettronica": "^2.8",

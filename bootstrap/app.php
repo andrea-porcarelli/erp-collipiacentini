@@ -3,6 +3,7 @@
 use App\Http\Middleware\ApiToken;
 use App\Http\Middleware\CaptureAttribution;
 use App\Http\Middleware\CartExists;
+use App\Http\Middleware\EnsureGod;
 use App\Http\Middleware\Token;
 use App\Http\Middleware\WidgetCors;
 use App\Http\Middleware\WidgetToken;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'widget.cors' => WidgetCors::class,
             'cart.exists' => CartExists::class,
             'attribution' => CaptureAttribution::class,
+            'god' => EnsureGod::class,
         ]);
 
         // Escludi webhook Stripe dalla verifica CSRF
