@@ -2,7 +2,7 @@
 
 @php
     $authUser = Auth::user();
-    $isGod = $authUser->role === 'god';
+    $isGod = $authUser->isMiticko();
 @endphp
 
 <div class="tab-pane fade switch-container" id="partner-report-panel" role="tabpanel" data-partner-id="{{ $model->id }}">

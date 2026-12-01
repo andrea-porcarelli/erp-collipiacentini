@@ -16,10 +16,10 @@ class ProductMediaController extends Controller
     private function authorizeAccess(Product $product): void
     {
         $user = Auth::user();
-        if (in_array($user->role, ['god', 'admin'])) {
-            return;
+        if (! $user?->can('products.manage')) {
+            abort(403);
         }
-        if ($user->role === 'partner' && $product->partner_id !== $user->partner_id) {
+        if ($user->isPartnerUser() && $product->partner_id !== $user->partner_id) {
             abort(403);
         }
     }

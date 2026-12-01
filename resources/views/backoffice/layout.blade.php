@@ -4,7 +4,7 @@
     <body data-mode="Miticko Light Desktop White">
         @impersonating
             <div class="impersonate-bar" style="background: #fff3cd; border-bottom: 1px solid #ffc107; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; z-index: 9999; position: relative;">
-                <span><i class="fa fa-user-secret"></i> Stai impersonando <strong>{{ Auth::user()->name }}</strong> ({{ ucfirst(Auth::user()->role) }})</span>
+                <span><i class="fa fa-user-secret"></i> Stai impersonando <strong>{{ Auth::user()->name }}</strong> ({{ optional(Auth::user()->roles->first())->name ?? Auth::user()->role }})</span>
                 <a href="{{ route('impersonate.leave') }}">
                     <x-button label="Torna al tuo account" size="small" leading="fa-arrow-left" emphasis="light" status="error" />
                 </a>

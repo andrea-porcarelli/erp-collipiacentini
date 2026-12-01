@@ -7,6 +7,9 @@
         <div class="d-flex gap-2 product-tabs-scroll" id="settingsTabs" role="tablist">
             <x-chip label="Generali" :dataset="['tab-target' => '#settings-general-panel']" />
             <x-chip label="Gestione Aliquote IVA" appearance="Resting" :dataset="['tab-target' => '#settings-vat-panel']" />
+            @can('users.manage-miticko')
+                <x-chip label="Permessi ruoli" appearance="Resting" :dataset="['tab-target' => '#settings-permissions-panel']" />
+            @endcan
         </div>
 
         <div class="tab-content mt-spacing-xl" id="settingsTabsContent">
@@ -117,6 +120,57 @@
                     </div>
                 </x-card>
             </div>
+
+            @can('users.manage-miticko')
+            {{-- TAB PERMESSI RUOLI --}}
+            <div class="tab-pane fade" id="settings-permissions-panel" role="tabpanel" style="display:none">
+                <x-card
+                    title="Permessi dei ruoli"
+                    sub_title="Matrice con i permessi assegnati a ciascun ruolo di sistema. Miticko Admin ha sempre tutti i permessi e non è modificabile."
+                    class="position-relative">
+                    <form id="form-role-permissions">
+                        <div class="table-responsive">
+                            <table class="table table-miticko align-middle w-100" id="role-permissions-table">
+                                <thead>
+                                    <tr>
+                                        <th data-mode="typoTitle-Small">Permesso</th>
+                                        @foreach($permissionMatrix['roles'] as $roleName => $roleLabel)
+                                            <th data-mode="typoTitle-Small" class="text-center">{{ $roleLabel }}</th>
+                                        @endforeach
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($permissionMatrix['permissions'] as $perm)
+                                        <tr>
+                                            <td data-mode="typoBody-Small"><code>{{ $perm }}</code></td>
+                                            @foreach($permissionMatrix['roles'] as $roleName => $roleLabel)
+                                                @php
+                                                    $isLocked = $roleName === 'miticko-admin';
+                                                    $checked = $permissionMatrix['assignments'][$roleName][$perm] ?? false;
+                                                @endphp
+                                                <td class="text-center">
+                                                    <input
+                                                        type="checkbox"
+                                                        class="form-check-input"
+                                                        name="permissions[{{ $roleName }}][]"
+                                                        value="{{ $perm }}"
+                                                        @checked($checked || $isLocked)
+                                                        @disabled($isLocked)
+                                                    >
+                                                </td>
+                                            @endforeach
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </form>
+                    <div class="button-card-absolute">
+                        <x-button id="btn-save-role-permissions" label="Salva permessi" leading="fa-save" status="Primary" />
+                    </div>
+                </x-card>
+            </div>
+            @endcan
         </div>
     </div>
 
@@ -250,6 +304,29 @@
                             },
                         }]);
                     },
+                }]);
+            });
+
+            // Salva matrice permessi ruoli
+            $(document).on('click', '#btn-save-role-permissions', function () {
+                const payload = { permissions: {} };
+                $('#role-permissions-table tbody tr').each(function () {
+                    $(this).find('input[type="checkbox"]').each(function () {
+                        const name = $(this).attr('name');
+                        const match = name && name.match(/^permissions\[(.+)\]\[\]$/);
+                        if (!match) return;
+                        const role = match[1];
+                        payload.permissions[role] = payload.permissions[role] || [];
+                        if (this.checked) payload.permissions[role].push(this.value);
+                    });
+                });
+
+                $(document).trigger('fetch', [{
+                    path: '{{ route('admin.settings.role-permissions.update') }}',
+                    method: 'put',
+                    data: payload,
+                    then: () => toastr.success('Permessi aggiornati'),
+                    catch: (xhr) => toastr.error(xhr.responseJSON?.message || 'Errore durante il salvataggio'),
                 }]);
             });
 

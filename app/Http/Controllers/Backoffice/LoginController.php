@@ -39,11 +39,6 @@ class LoginController extends Controller
             }
             $user = Auth::getProvider()->retrieveByCredentials($request->all());
             Auth::login($user);
-            if ($user->role == 'admin') {
-                Session::put('company_id', $user->company_id);
-                Session::put('company', $user->company);
-                Session::put('company-to-be-select', true);
-            }
 
             return response()->json(['response' => 'ok', 'url' => redirect()->getIntendedUrl() ?? '/index']);
         } catch (Exception $e) {

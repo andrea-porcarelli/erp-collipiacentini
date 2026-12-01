@@ -7,11 +7,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Lab404\Impersonate\Models\Impersonate;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Impersonate, Notifiable;
+    use HasFactory, HasRoles, Impersonate, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -24,7 +25,6 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
-        'company_id',
         'partner_id',
         'is_active',
     ];
@@ -56,11 +56,6 @@ class User extends Authenticatable
         ];
     }
 
-    public function company()
-    {
-        return $this->belongsTo(Company::class);
-    }
-
     public function partner()
     {
         return $this->belongsTo(Partner::class);
@@ -73,11 +68,21 @@ class User extends Authenticatable
 
     public function canBeImpersonated(): bool
     {
-        return $this->role != 'god';
+        return ! $this->hasRole('miticko-admin');
     }
 
     public function canImpersonate(): bool
     {
-        return $this->role == 'god';
+        return $this->hasRole('miticko-admin');
+    }
+
+    public function isMiticko(): bool
+    {
+        return $this->hasAnyRole(['miticko-admin', 'miticko-collaboratore']);
+    }
+
+    public function isPartnerUser(): bool
+    {
+        return $this->hasAnyRole(['partner-admin', 'partner-collaboratore']);
     }
 }

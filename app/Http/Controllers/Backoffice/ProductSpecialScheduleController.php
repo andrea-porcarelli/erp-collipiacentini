@@ -19,10 +19,10 @@ class ProductSpecialScheduleController extends Controller
     private function authorizeAccess(Product $product): void
     {
         $user = Auth::user();
-        if (in_array($user->role, ['god', 'admin'])) {
-            return;
+        if (! $user?->can('products.manage')) {
+            abort(403);
         }
-        if ($user->role === 'partner' && (int) $product->partner_id !== (int) $user->partner_id) {
+        if ($user->isPartnerUser() && (int) $product->partner_id !== (int) $user->partner_id) {
             abort(403);
         }
     }

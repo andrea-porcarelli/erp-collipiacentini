@@ -27,7 +27,7 @@ class InvoiceController extends Controller
 
     private function ensureAdmin(): void
     {
-        abort_unless(in_array(Auth::user()?->role, ['god', 'admin'], true), 403);
+        abort_unless(Auth::user()?->can('invoices.view'), 403);
     }
 
     public function index(): View

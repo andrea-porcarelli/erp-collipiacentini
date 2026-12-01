@@ -17,19 +17,22 @@
             <x-navigation-sub-item label="Partner"   route="statistics.partner"   :is_active="$active === 'statistics.partner'" />
             <x-navigation-sub-item label="Clienti"   route="statistics.customers" :is_active="$active === 'statistics.customers'" />
         </x-navigation-group>
-        @if(Auth::user()->role == 'god')
+        @can('categories.manage')
             <x-navigation-item label="Categorie" icon="fa fa-border-all" route="categories.index" :is_active="$active === 'categories'"  />
-            <x-navigation-item label="Gestione Aziende" icon="fa fa-buildings" route="companies.index" :is_active="$active === 'companies'" />
+        @endcan
+        @can('partners.manage')
             <x-navigation-item label="Gestione Partner" icon="fa fa-buildings" route="partners.index" :is_active="$active === 'partners'" />
-        @endif
-        @if(in_array(Auth::user()->role, ['god', 'admin']))
+        @endcan
+        @can('users.manage')
             <x-navigation-item label="Gestione utenti" icon="fa fa-user-group" route="users.index" :is_active="$active === 'users'" />
+        @endcan
+        @can('invoices.view')
             <x-navigation-item label="Fatturazione" icon="fa fa-file-invoice" route="invoices.index" :is_active="$active === 'invoices'" />
-        @endif
-        @if(Auth::user()->role == 'god')
+        @endcan
+        @if(Auth::user()->can('settings.manage'))
             <x-navigation-item label="Impostazioni" icon="fa fa-gear" route="admin.settings" :is_active="$active === 'admin-settings'" />
             <x-navigation-item label="Strumenti di sistema" icon="fa fa-gears" route="system.tools" :is_active="$active === 'system-tools'" />
-        @elseif(in_array(Auth::user()->role, ['admin', 'partner']) && Auth::user()->partner_id)
+        @elseif(Auth::user()->isPartnerUser() && Auth::user()->partner_id)
             <x-navigation-item label="Impostazioni" icon="fa fa-gear" route="settings" :is_active="$active === 'settings'" />
         @endif
         <form method="POST" action="{{ route('logout') }}" class="item">

@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Backoffice\CalendarController;
 use App\Http\Controllers\Backoffice\CategoryController;
-use App\Http\Controllers\Backoffice\CompanyController;
 use App\Http\Controllers\Backoffice\DashboardController;
 use App\Http\Controllers\Backoffice\EditorMediaController;
 use App\Http\Controllers\Backoffice\InvoiceController;
@@ -114,6 +113,7 @@ Route::domain($adminDomain)
             Route::put('/vat-rates/{vatRate}', [SettingsController::class, 'updateVatRate'])->name('vat-rates.update');
             Route::delete('/vat-rates/{vatRate}', [SettingsController::class, 'destroyVatRate'])->name('vat-rates.destroy');
             Route::post('/vat-rates/reorder', [SettingsController::class, 'reorderVatRates'])->name('vat-rates.reorder');
+            Route::put('/admin-settings/role-permissions', [SettingsController::class, 'updateRolePermissions'])->name('admin.settings.role-permissions.update');
 
             // Ticket scanner (FAB)
             Route::get('tickets/scan/{code}', [TicketScannerController::class, 'scan'])->name('tickets.scan')->where('code', '[A-Za-z0-9]+');
@@ -165,7 +165,6 @@ Route::domain($adminDomain)
             Route::post('products/{product}/price-variations', [ProductPriceVariationController::class, 'store'])->name('products.price-variations.store');
             Route::put('products/{product}/price-variations/{variation}', [ProductPriceVariationController::class, 'update'])->name('products.price-variations.update');
             Route::delete('products/{product}/price-variations/{variation}', [ProductPriceVariationController::class, 'destroy'])->name('products.price-variations.destroy');
-            Route::post('products/{product}/sync-woocommerce', [ProductController::class, 'syncWooCommerce'])->name('products.sync-woocommerce');
             Route::get('products/{product}/visit-info/translations', [ProductController::class, 'getVisitInfoTranslations'])->name('products.visit-info.translations.get');
             Route::put('products/{product}/visit-info/translations', [ProductController::class, 'saveVisitInfoTranslations'])->name('products.visit-info.translations.save');
             Route::get('products/{product}/public-meta/translations', [ProductController::class, 'getPublicMetaTranslations'])->name('products.public-meta.translations.get');
@@ -260,9 +259,6 @@ Route::domain($adminDomain)
             Route::delete('partners/{partner}/consents/{consent}', [PartnerConsentController::class, 'destroy'])->name('partners.consents.destroy');
             Route::get('partners/{partner}/consents/{consent}/translations', [PartnerConsentController::class, 'getTranslations'])->name('partners.consents.translations.get');
             Route::put('partners/{partner}/consents/{consent}/translations', [PartnerConsentController::class, 'saveTranslations'])->name('partners.consents.translations.save');
-            Route::resource('companies', CompanyController::class);
-            Route::post('companies/{company}/generate-token', [CompanyController::class, 'generateToken'])->name('companies.generate-token');
-            Route::put('companies/{company}/products', [CompanyController::class, 'syncProducts'])->name('companies.products.sync');
             Route::resource('users', UserController::class);
             Route::prefix('statistics')->name('statistics.')->group(function () {
                 Route::get('/',                       [StatisticsController::class, 'revenue'])->name('index');

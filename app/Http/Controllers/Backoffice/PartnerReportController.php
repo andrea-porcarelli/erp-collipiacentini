@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -21,13 +22,13 @@ use Symfony\Component\HttpFoundation\Response;
 class PartnerReportController extends Controller
 {
     private const MITICKO_ROLE_LABELS = [
-        'god' => 'Admin miticko',
-        'admin' => 'Collaboratore miticko',
+        'miticko-admin' => 'Admin miticko',
+        'miticko-collaboratore' => 'Collaboratore miticko',
     ];
 
     private const PARTNER_ROLE_LABELS = [
-        'admin' => 'Partner admin',
-        'partner' => 'Partner collaboratore',
+        'partner-admin' => 'Partner admin',
+        'partner-collaboratore' => 'Partner collaboratore',
     ];
 
     private const MONTHS_IT = [
@@ -100,7 +101,7 @@ class PartnerReportController extends Controller
         ]);
 
         $authUser = Auth::user();
-        $isGod = $authUser->role === 'god';
+        $isMiticko = $authUser->isMiticko();
         $existingUserIds = $partner->reportSubscribers()->pluck('users.id')->all();
 
         foreach ($data['subscriptions'] as $row) {
@@ -109,9 +110,8 @@ class PartnerReportController extends Controller
                 continue;
             }
 
-            if ($isGod) {
-                $allowed = ($user->partner_id === $partner->id)
-                    || (in_array($user->role, ['god', 'admin'], true) && $user->partner_id === null);
+            if ($isMiticko) {
+                $allowed = ($user->partner_id === $partner->id) || $user->isMiticko();
             } else {
                 $allowed = $user->partner_id === $partner->id;
             }
@@ -208,14 +208,28 @@ class PartnerReportController extends Controller
     {
         $this->authorizeGod();
 
+        $mitickoRoleIds = DB::table('roles')
+            ->whereIn('name', ['miticko-admin', 'miticko-collaboratore'])
+            ->pluck('id');
+
         $query = User::query()
-            ->whereIn('users.role', ['god', 'admin'])
+            ->whereIn('users.id', function ($q) use ($mitickoRoleIds) {
+                $q->select('model_id')
+                    ->from('model_has_roles')
+                    ->where('model_type', User::class)
+                    ->whereIn('role_id', $mitickoRoleIds);
+            })
             ->whereNull('users.partner_id')
             ->leftJoin('partner_report_subscriptions', function ($join) use ($partner) {
                 $join->on('partner_report_subscriptions.user_id', '=', 'users.id')
                     ->where('partner_report_subscriptions.partner_id', '=', $partner->id);
             })
-            ->select('users.id', 'users.email', 'users.role', 'partner_report_subscriptions.auto_send')
+            ->leftJoin('model_has_roles', function ($join) {
+                $join->on('model_has_roles.model_id', '=', 'users.id')
+                    ->where('model_has_roles.model_type', '=', User::class);
+            })
+            ->leftJoin('roles', 'roles.id', '=', 'model_has_roles.role_id')
+            ->select('users.id', 'users.email', 'roles.name as role', 'partner_report_subscriptions.auto_send')
             ->orderBy('users.email');
 
         return $this->buildSubscribersResponse($query, self::MITICKO_ROLE_LABELS);
@@ -231,7 +245,12 @@ class PartnerReportController extends Controller
                 $join->on('partner_report_subscriptions.user_id', '=', 'users.id')
                     ->where('partner_report_subscriptions.partner_id', '=', $partner->id);
             })
-            ->select('users.id', 'users.email', 'users.role', 'partner_report_subscriptions.auto_send')
+            ->leftJoin('model_has_roles', function ($join) {
+                $join->on('model_has_roles.model_id', '=', 'users.id')
+                    ->where('model_has_roles.model_type', '=', User::class);
+            })
+            ->leftJoin('roles', 'roles.id', '=', 'model_has_roles.role_id')
+            ->select('users.id', 'users.email', 'roles.name as role', 'partner_report_subscriptions.auto_send')
             ->orderBy('users.email');
 
         return $this->buildSubscribersResponse($query, self::PARTNER_ROLE_LABELS);
@@ -274,7 +293,7 @@ class PartnerReportController extends Controller
 
     private function authorizeGod(): void
     {
-        abort_unless(Auth::user()?->role === 'god', 403);
+        abort_unless(Auth::user()?->isMiticko(), 403);
     }
 
     private function authorizePartnerAccess(Partner $partner): void
@@ -283,7 +302,7 @@ class PartnerReportController extends Controller
         if (! $user) {
             abort(401);
         }
-        if ($user->role === 'god') {
+        if ($user->isMiticko()) {
             return;
         }
         abort_unless($user->partner_id === $partner->id, 403);

@@ -12,8 +12,6 @@ class ProductController extends Controller
 {
     public function show(Request $request, string $id): JsonResponse
     {
-        $company = $request->get('company');
-
         $product = Product::queryByIdentifier($id)
             ->with(['category', 'prices', 'contents.language', 'cover', 'gallery', 'availabilities', 'partner'])
             ->first();
@@ -30,7 +28,6 @@ class ProductController extends Controller
 
     public function batch(Request $request): JsonResponse
     {
-        $company = $request->get('company');
         $ids = $request->input('ids', []);
 
         if (count($ids) > 100) {

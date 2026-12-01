@@ -163,7 +163,7 @@
             ])
             <x-button id="btn-send-email" label="Invia email ordine" status="Primary" emphasis="MediumLow" />
             <x-button id="btn-download-receipt" label="Scarica ricevuta" status="Primary" emphasis="Medium"  />
-            @if(in_array(auth()->user()->role, ['god', 'admin']))
+            @if(auth()->user()->can('invoices.view'))
                 @php($invoiceStatus = $order->invoiceStatus())
                 @if($invoiceStatus === \App\Models\Order::INVOICE_STATUS_SENT)
                     <span class="label-miticko label-Success">INVIATA</span>
@@ -558,7 +558,7 @@
         </div>
     </div>
 
-    @if(in_array(auth()->user()->role, ['god', 'admin']))
+    @if(auth()->user()->can('invoices.view'))
         <div class="row g-3 mt-spacing-xl">
             <div class="col-12">
                 @include('backoffice.orders._activity_log', ['logs' => $orderLogs])
@@ -571,7 +571,7 @@
     @include('backoffice.orders._modal-edit-notes', ['order' => $order])
     @include('backoffice.orders._modal-edit-customer', ['order' => $order])
     @include('backoffice.orders._modal-cancel-order', ['order' => $order])
-    @if(in_array(auth()->user()->role, ['god', 'admin']))
+    @if(auth()->user()->can('invoices.view'))
         {{-- Nuova modale wizard "Imposta fattura" (2 step) --}}
         @include('backoffice.orders._modal-emit-invoice-wizard')
 

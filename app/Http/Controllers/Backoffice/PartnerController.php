@@ -476,7 +476,7 @@ PHP;
 
     private function ensureMiticko(): void
     {
-        if (Auth::user()?->role !== 'god') {
+        if (! Auth::user()?->isMiticko()) {
             abort(403, 'Operazione riservata agli operatori Miticko.');
         }
     }

@@ -30,7 +30,7 @@ class CalendarController extends Controller
         return view('backoffice.calendar.index', [
             'partners' => $partners,
             'selectedPartner' => $selectedPartner,
-            'canPickPartner' => in_array(Auth::user()->role, ['god', 'operator', 'company'], true),
+            'canPickPartner' => Auth::user()->isMiticko(),
             'orderStatuses' => OrderStatus::statuses(),
             'weekStart' => Carbon::today()->startOfWeek(Carbon::MONDAY)->toDateString(),
             'today' => Carbon::today()->toDateString(),
@@ -198,12 +198,8 @@ class CalendarController extends Controller
         $user = Auth::user();
         $query = Partner::query()->orderBy('partner_name');
 
-        if (in_array($user->role, ['partner', 'admin'], true)) {
+        if ($user->isPartnerUser()) {
             $query->where('id', (int) $user->partner_id);
-        } elseif ($user->role === 'company') {
-            $query->whereHas('products.companies', function ($q) use ($user) {
-                $q->where('companies.id', $user->company_id);
-            });
         }
 
         return $query->get(['id', 'partner_name']);
@@ -213,7 +209,7 @@ class CalendarController extends Controller
     {
         $user = Auth::user();
 
-        if (in_array($user->role, ['partner', 'admin'], true)) {
+        if ($user->isPartnerUser()) {
             return Partner::find((int) $user->partner_id);
         }
 
@@ -231,7 +227,7 @@ class CalendarController extends Controller
     {
         $user = Auth::user();
 
-        if (in_array($user->role, ['partner', 'admin'], true)) {
+        if ($user->isPartnerUser()) {
             $partner = Partner::find((int) $user->partner_id);
             if (! $partner) {
                 abort(403);
@@ -300,22 +296,11 @@ class CalendarController extends Controller
         }
         $user = Auth::user();
 
-        if (in_array($user->role, ['god', 'operator'], true)) {
+        if ($user->isMiticko()) {
             return;
         }
 
-        if ($user->role === 'company') {
-            $allowed = $partner->products()
-                ->whereHas('companies', fn ($q) => $q->where('companies.id', $user->company_id))
-                ->exists();
-            if (! $allowed) {
-                abort(403);
-            }
-
-            return;
-        }
-
-        if (in_array($user->role, ['partner', 'admin'], true)) {
+        if ($user->isPartnerUser()) {
             if ((int) $partner->id !== (int) $user->partner_id) {
                 abort(403);
             }
@@ -330,13 +315,7 @@ class CalendarController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->role === 'company' && $order->partner?->company_id !== $user->company_id) {
-            abort(403);
-        }
-        if ($user->role === 'partner' && $order->partner_id !== $user->partner_id) {
-            abort(403);
-        }
-        if ($user->role === 'admin' && $order->partner_id !== $user->partner_id) {
+        if ($user->isPartnerUser() && $order->partner_id !== $user->partner_id) {
             abort(403);
         }
     }

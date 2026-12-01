@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Interfaces\CalendarInterface;
 use App\Interfaces\CategoryInterface;
-use App\Interfaces\CompanyInterface;
 use App\Interfaces\OrderInterface;
 use App\Interfaces\PartnerConsentInterface;
 use App\Interfaces\PartnerInterface;
@@ -18,7 +17,6 @@ use App\Interfaces\ProductRelatedInterface;
 use App\Interfaces\UserInterface;
 use App\Repositories\CalendarRepository;
 use App\Repositories\CategoryRepository;
-use App\Repositories\CompanyRepository;
 use App\Repositories\OrderRepository;
 use App\Repositories\PartnerConsentRepository;
 use App\Repositories\PartnerRepository;
@@ -39,7 +37,6 @@ class RepositoryServiceProvider extends ServiceProvider
     {
         // register here
         $this->app->bind(PartnerInterface::class, PartnerRepository::class);
-        $this->app->bind(CompanyInterface::class, CompanyRepository::class);
         $this->app->bind(CategoryInterface::class, CategoryRepository::class);
         $this->app->bind(ProductInterface::class, ProductRepository::class);
         $this->app->bind(UserInterface::class, UserRepository::class);

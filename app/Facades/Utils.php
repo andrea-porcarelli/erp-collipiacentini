@@ -13,11 +13,6 @@ class Utils
         return 'Miticko';
     }
 
-    public static function company_id(): string
-    {
-        return 1;
-    }
-
     public static function upload_path(): string
     {
         return storage_path().'/app/public';

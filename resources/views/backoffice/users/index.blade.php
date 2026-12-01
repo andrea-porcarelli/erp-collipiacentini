@@ -81,7 +81,6 @@
                 $(`#create-user-form`).find('input').val('');
                 $(`#create-user-form`).find('select').val('');
                 $(`#partner-select-container`).hide();
-                $(`#company-select-container`).hide();
                 $(`#create-user`).modal('hide');
             });
 
@@ -101,9 +100,6 @@
 
                 if (role === 'partner' || role === 'admin') {
                     data.partner_id = $(`#create-user select[name='partner_id']`).val();
-                }
-                if (role === 'company') {
-                    data.company_id = $(`#create-user select[name='company_id']`).val();
                 }
 
                 $(document).trigger('fetch', [{

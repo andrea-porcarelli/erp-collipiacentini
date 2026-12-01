@@ -154,10 +154,7 @@ class TicketScannerController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->role === 'company') {
-            abort(403);
-        }
-        if ($user->role === 'partner' && $order->partner_id !== $user->partner_id) {
+        if ($user->isPartnerUser() && $order->partner_id !== $user->partner_id) {
             abort(403);
         }
     }

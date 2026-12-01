@@ -16,7 +16,7 @@ class StoreProductRequest extends FormRequest
     {
         $rules['label'] = ['required', 'unique:products,label'];
 
-        if (in_array(Auth::user()->role, ['god', 'admin', 'company'])) {
+        if (Auth::user()->isMiticko()) {
             $rules['partner_id'] = ['required', 'exists:partners,id'];
         }
 

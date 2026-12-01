@@ -13,7 +13,7 @@
         </div>
     </div>
 
-    @php($isGod = Auth::user()->role === 'god')
+    @php($isGod = Auth::user()->isMiticko())
 
     <div class="w-100 mt-spacing-2xl">
         {{-- Tabs Navigation --}}
@@ -77,8 +77,8 @@
     }
     </script>
     <style>
-        @if(Auth::user()->role === 'partner')
-        /* Ruolo partner: nasconde i pulsanti "Salva modifiche" su tutte le card del dettaglio. */
+        @if(Auth::user()->hasRole('partner-collaboratore'))
+        /* Partner-collaboratore: nasconde i pulsanti "Salva modifiche" su tutte le card del dettaglio. */
         .btn-save-card { display: none !important; }
         @endif
         .ck.ck-editor__top .ck-sticky-panel .ck-sticky-panel__content { border: none !important; }

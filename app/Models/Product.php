@@ -108,11 +108,6 @@ class Product extends LogsModel
         return $this->belongsTo(Partner::class);
     }
 
-    public function companies(): BelongsToMany
-    {
-        return $this->belongsToMany(Company::class)->withTimestamps();
-    }
-
     public function resellerPartners(): BelongsToMany
     {
         return $this->belongsToMany(Partner::class, 'product_reseller_partners')->withTimestamps();

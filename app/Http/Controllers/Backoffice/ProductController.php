@@ -6,7 +6,6 @@ use App\Facades\Utils;
 use App\Http\Controllers\Backoffice\Requests\StoreProductRequest;
 use App\Http\Controllers\Backoffice\Requests\UpdateProductRequest;
 use App\Interfaces\ProductInterface;
-use App\Jobs\SyncProductToWooCommerce;
 use App\Models\Category;
 use App\Models\CustomerFieldType;
 use App\Models\Language;
@@ -48,7 +47,7 @@ class ProductController extends CrudController
         $user = Auth::user();
         $partners = [];
 
-        if (in_array($user->role, ['god', 'admin', 'company'])) {
+        if ($user->isMiticko()) {
             $partners = Utils::map_collection(Partner::active());
         }
 
@@ -66,7 +65,7 @@ class ProductController extends CrudController
                 ->with(['variants.prices'])
                 ->orderBy('created_at', 'desc');
 
-            if (in_array($user->role, ['partner', 'admin'])) {
+            if ($user->isPartnerUser()) {
                 $partnerId = $user->partner_id;
                 $elements->where(function ($q) use ($partnerId) {
                     $q->where('partner_id', $partnerId)
@@ -134,7 +133,7 @@ class ProductController extends CrudController
             'is_active' => 0,
         ];
 
-        if ($user->role === 'partner') {
+        if ($user->isPartnerUser()) {
             $data['partner_id'] = $user->partner_id;
         } elseif ($request->has('partner_id')) {
             $data['partner_id'] = $request->get('partner_id');
@@ -652,39 +651,15 @@ class ProductController extends CrudController
         }
     }
 
-    public function syncWooCommerce(int $id): JsonResponse
-    {
-        try {
-            $product = $this->interface->find($id);
-            $this->authorizeAccess($product);
-
-            $company = $product->partner?->company;
-
-            if (! $company || ! $company->has_woocommerce) {
-                return $this->error(['message' => 'L\'azienda non ha il plugin WooCommerce attivo']);
-            }
-
-            if (! $company->endpoint_woocommerce) {
-                return $this->error(['message' => 'Endpoint WooCommerce non configurato per questa azienda']);
-            }
-
-            SyncProductToWooCommerce::dispatch($product, $company);
-
-            return $this->success(['message' => 'Sincronizzazione avviata']);
-        } catch (\Exception $e) {
-            return $this->exception($e);
-        }
-    }
-
     private function authorizeAccess($product): void
     {
         $user = Auth::user();
 
-        if (in_array($user->role, ['god', 'admin'])) {
+        if ($user->isMiticko()) {
             return;
         }
 
-        if ($user->role === 'partner') {
+        if ($user->isPartnerUser()) {
             if ((int) $product->partner_id === (int) $user->partner_id) {
                 return;
             }
@@ -701,7 +676,7 @@ class ProductController extends CrudController
     {
         $user = Auth::user();
 
-        if (! $user || $user->role !== 'partner' || empty($user->partner_id)) {
+        if (! $user || ! $user->isPartnerUser() || empty($user->partner_id)) {
             return false;
         }
 

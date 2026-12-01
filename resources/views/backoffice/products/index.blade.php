@@ -42,7 +42,7 @@
         <div class="row">
             <form id="create-product-form" class="w-100">
                 <div class="col-12">
-                    @if(in_array(Auth::user()->role, ['god', 'admin', 'company']))
+                    @if(Auth::user()->isMiticko())
                         <x-select name="partner_id" label="Partner" placeholder="Seleziona il partner" required :options="$partners" />
                     @endif
                     <x-input name="label" label="Nome prodotto" placeholder="Inserisci nome prodotto" required />

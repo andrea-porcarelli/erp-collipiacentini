@@ -52,11 +52,7 @@ class OrderController extends Controller
 
         $user = Auth::user();
         $partnersQuery = Partner::query()->orderBy('partner_name');
-        if ($user->role === 'company') {
-            $partnersQuery->whereHas('products.companies', function ($q) use ($user) {
-                $q->where('companies.id', $user->company_id);
-            });
-        } elseif (in_array($user->role, ['partner', 'admin'])) {
+        if ($user->isPartnerUser()) {
             $partnersQuery->where('id', (int) $user->partner_id);
         }
         $partners = $partnersQuery->get(['id', 'partner_name']);
@@ -75,11 +71,7 @@ class OrderController extends Controller
                 ->with(['orderProducts.items.variant'])
                 ->orderBy('created_at', 'desc');
 
-            if ($user->role === 'company') {
-                $elements->whereHas('partner', function ($q) use ($user) {
-                    $q->where('company_id', $user->company_id);
-                });
-            } elseif (in_array($user->role, ['partner', 'admin'])) {
+            if ($user->isPartnerUser()) {
                 $elements->where('partner_id', $user->partner_id);
             }
 
@@ -133,11 +125,7 @@ class OrderController extends Controller
                 ->with(['orderProducts.items.variant', 'country', 'partner'])
                 ->orderBy('created_at', 'desc');
 
-            if ($user->role === 'company') {
-                $query->whereHas('partner', function ($q) use ($user) {
-                    $q->where('company_id', $user->company_id);
-                });
-            } elseif (in_array($user->role, ['partner', 'admin'])) {
+            if ($user->isPartnerUser()) {
                 $query->where('partner_id', $user->partner_id);
             }
 
@@ -264,7 +252,7 @@ class OrderController extends Controller
             : $baseConsents;
 
         $orderLogs = collect();
-        if (in_array(Auth::user()->role, ['god', 'admin'])) {
+        if (Auth::user()->can('invoices.view')) {
             $orderLogs = $order->logs()
                 ->with('causer')
                 ->orderByDesc('created_at')
@@ -523,10 +511,7 @@ class OrderController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->role === 'company' && $order->partner?->company_id !== $user->company_id) {
-            abort(403);
-        }
-        if ($user->role === 'partner' && $order->partner_id !== $user->partner_id) {
+        if ($user->isPartnerUser() && $order->partner_id !== $user->partner_id) {
             abort(403);
         }
     }
@@ -541,7 +526,7 @@ class OrderController extends Controller
             $data = $request->validated();
 
             // Il partner scelto deve essere accessibile dal ruolo dell'utente:
-            // partner/admin → solo il proprio; company → solo partner della propria company.
+            // partner/admin → solo il proprio.
             $partner = Partner::findOrFail($data['partner_id']);
             $this->authorizePartnerAccess($partner);
 
@@ -566,13 +551,7 @@ class OrderController extends Controller
             $user = Auth::user();
             $q = Partner::where('is_active', 1);
 
-            if ($user->role === 'company') {
-                // I partner accessibili a una company sono quelli i cui prodotti
-                // sono agganciati alla company via pivot company_product.
-                $q->whereHas('products.companies', function ($qq) use ($user) {
-                    $qq->where('companies.id', $user->company_id);
-                });
-            } elseif (in_array($user->role, ['partner', 'admin'])) {
+            if ($user->isPartnerUser()) {
                 $q->where('id', (int) $user->partner_id);
             }
             // I ruoli god/operator (staff Miticko) vedono tutti i partner attivi.
@@ -584,7 +563,7 @@ class OrderController extends Controller
 
             // Ruoli partner/admin sono forzati a un solo partner: il frontend
             // nasconde la select e preseleziona automaticamente.
-            $locked = in_array($user->role, ['partner', 'admin']);
+            $locked = $user->isPartnerUser();
 
             return $this->success([
                 'partners' => $partners,
@@ -725,9 +704,7 @@ class OrderController extends Controller
 
             if ($partnerId) {
                 $query->where('partner_id', $partnerId);
-            } elseif ($user->role === 'company') {
-                $query->whereHas('partner', fn ($p) => $p->where('company_id', $user->company_id));
-            } elseif (in_array($user->role, ['partner', 'admin'])) {
+            } elseif ($user->isPartnerUser()) {
                 $query->where('partner_id', $user->partner_id);
             }
 
@@ -770,25 +747,14 @@ class OrderController extends Controller
         $user = Auth::user();
 
         // Staff Miticko: accesso pieno a qualunque partner.
-        if (in_array($user->role, ['god', 'operator'])) {
+        if ($user->isMiticko()) {
             return;
         }
 
-        if ($user->role === 'company') {
-            $allowed = $partner->products()
-                ->whereHas('companies', fn ($q) => $q->where('companies.id', $user->company_id))
-                ->exists();
-            if (! $allowed) {
-                abort(403);
-            }
-
-            return;
-        }
-
-        // partner/admin: solo il proprio partner. Cast a int perché PDO in
+        // Partner (admin/collaboratore): solo il proprio partner. Cast a int perché PDO in
         // produzione può restituire stringhe e il confronto strict fallirebbe
         // (es. int 7 !== string "7").
-        if (in_array($user->role, ['partner', 'admin'])) {
+        if ($user->isPartnerUser()) {
             if ((int) $partner->id !== (int) $user->partner_id) {
                 abort(403);
             }

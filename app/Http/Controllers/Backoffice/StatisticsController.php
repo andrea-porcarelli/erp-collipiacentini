@@ -28,7 +28,7 @@ class StatisticsController extends Controller
     {
         $user = Auth::user();
 
-        $isMitickoAdmin = in_array($user->role, ['god', 'admin'], true) && $user->partner_id === null;
+        $isMitickoAdmin = $user->isMiticko() && $user->partner_id === null;
 
         $allPartners = $isMitickoAdmin
             ? Partner::orderBy('partner_name')->get(['id', 'partner_name'])
@@ -73,9 +73,7 @@ class StatisticsController extends Controller
         $productScope = Product::query()->orderBy('label');
         if ($isMitickoAdmin && $selectedPartnerId) {
             $productScope->where('partner_id', $selectedPartnerId);
-        } elseif ($user->role === 'company') {
-            $productScope->whereHas('partner', fn ($q) => $q->where('company_id', $user->company_id));
-        } elseif (in_array($user->role, ['partner', 'admin'], true)) {
+        } elseif ($user->isPartnerUser()) {
             $productScope->where('partner_id', $user->partner_id);
         }
         $productOptions = $productScope->get(['id', 'label'])
@@ -88,9 +86,8 @@ class StatisticsController extends Controller
 
         // Modale report
         $reportPartners = match (true) {
-            $isMitickoAdmin               => $allPartners,
-            $user->role === 'company'     => Partner::where('company_id', $user->company_id)->orderBy('partner_name')->get(['id', 'partner_name']),
-            default                       => $user->partner ? collect([$user->partner])->map(fn ($p) => (object) ['id' => $p->id, 'partner_name' => $p->partner_name]) : collect(),
+            $isMitickoAdmin => $allPartners,
+            default         => $user->partner ? collect([$user->partner])->map(fn ($p) => (object) ['id' => $p->id, 'partner_name' => $p->partner_name]) : collect(),
         };
 
         return view('backoffice.statistics.revenue', [
@@ -115,7 +112,7 @@ class StatisticsController extends Controller
     public function revenueData(Request $request): JsonResponse
     {
         $user = Auth::user();
-        $isMitickoAdmin = in_array($user->role, ['god', 'admin'], true) && $user->partner_id === null;
+        $isMitickoAdmin = $user->isMiticko() && $user->partner_id === null;
         $selectedPartnerId = $isMitickoAdmin
             ? ($request->integer('partner_id') ?: null)
             : $user->partner_id;
@@ -189,7 +186,7 @@ class StatisticsController extends Controller
     public function revenueExport(Request $request): StreamedResponse
     {
         $user = Auth::user();
-        $isMitickoAdmin = in_array($user->role, ['god', 'admin'], true) && $user->partner_id === null;
+        $isMitickoAdmin = $user->isMiticko() && $user->partner_id === null;
         $selectedPartnerId = $isMitickoAdmin
             ? ($request->integer('partner_id') ?: null)
             : $user->partner_id;
@@ -284,9 +281,7 @@ class StatisticsController extends Controller
 
         if ($isMitickoAdmin) {
             $query->where('orders.partner_id', $selectedPartnerId ?? 0);
-        } elseif ($user->role === 'company') {
-            $query->whereHas('partner', fn ($q) => $q->where('company_id', $user->company_id));
-        } elseif (in_array($user->role, ['partner', 'admin'], true)) {
+        } elseif ($user->isPartnerUser()) {
             $query->where('orders.partner_id', $user->partner_id);
         }
 

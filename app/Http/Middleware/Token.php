@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Company;
 use App\Models\Partner;
 use Closure;
 use Illuminate\Http\Request;
@@ -12,38 +11,19 @@ class Token
 {
     public function handle(Request $request, Closure $next)
     {
-        $token = $request->input('token') ?? $request->header('token') ?? $request->bearerToken();
+        $host = $request->getHost();
+        $partner = Partner::where('domain_name', $host)->first()
+            ?? Partner::where('slug_name', $host)->first();
 
-        if (! $token) {
-            $host = $request->getHost();
-            $partner = Partner::where('domain_name', $host)->first()
-                ?? Partner::where('slug_name', $host)->first();
-
-            if ($partner) {
-                Session::put('partner', $partner);
-                $request->merge(['partner' => $partner]);
-
-                return $next($request);
-            }
-
+        if (! $partner) {
             return response()->json([
-                'error' => 'Token mancante',
-                'message' => 'Il parametro token è richiesto',
-            ], 401);
+                'error' => 'Partner non trovato',
+                'message' => 'Nessun partner associato a questo dominio',
+            ], 404);
         }
 
-        $company = Company::where('token', $token)->first();
-
-        if (! $company) {
-            return response()->json([
-                'error' => 'Token non valido',
-                'message' => 'Nessuna azienda trovata con questo token',
-            ], 401);
-        }
-
-        Session::put('company', $company);
-        Session::put('token', $token);
-        $request->merge(['company' => $company]);
+        Session::put('partner', $partner);
+        $request->merge(['partner' => $partner]);
 
         return $next($request);
     }

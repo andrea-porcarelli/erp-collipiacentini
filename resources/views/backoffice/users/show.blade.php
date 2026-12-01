@@ -2,9 +2,8 @@
 
 @php
     $currentUser     = Auth::user();
-    $canEditAdvanced = $currentUser->role === 'god'
-        || ($currentUser->role === 'admin' && !is_null($currentUser->partner_id));
-    $isGod = $currentUser->role === 'god';
+    $canEditAdvanced = $currentUser->can('users.manage');
+    $isGod = $currentUser->isMiticko();
 @endphp
 
 @section('main-content')

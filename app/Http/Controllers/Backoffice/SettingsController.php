@@ -4,13 +4,24 @@ namespace App\Http\Controllers\Backoffice;
 
 use App\Http\Controllers\Controller;
 use App\Models\VatRate;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class SettingsController extends Controller
 {
+    private const MANAGED_ROLES = [
+        'miticko-admin' => 'Miticko Admin',
+        'miticko-collaboratore' => 'Miticko Collaboratore',
+        'partner-admin' => 'Partner Admin',
+        'partner-collaboratore' => 'Partner Collaboratore',
+    ];
+
     public function index(): View
     {
         $this->ensureGod();
@@ -26,7 +37,41 @@ class SettingsController extends Controller
             'vatRates' => $vatRates,
             'inUseIds' => $inUseIds,
             'miticko' => $miticko,
+            'permissionMatrix' => $this->permissionMatrix(),
         ]);
+    }
+
+    public function updateRolePermissions(Request $request): JsonResponse
+    {
+        $this->ensureGod();
+
+        $data = $request->validate([
+            'permissions' => ['required', 'array'],
+            'permissions.*' => ['array'],
+            'permissions.*.*' => ['string'],
+        ]);
+
+        $validPermissions = Permission::pluck('name')->all();
+
+        foreach (self::MANAGED_ROLES as $roleName => $_) {
+            $role = Role::where('name', $roleName)->first();
+            if (! $role) {
+                continue;
+            }
+
+            // Miticko Admin ha sempre tutti i permessi, non è modificabile.
+            if ($roleName === 'miticko-admin') {
+                $role->syncPermissions($validPermissions);
+                continue;
+            }
+
+            $assigned = array_values(array_intersect($data['permissions'][$roleName] ?? [], $validPermissions));
+            $role->syncPermissions($assigned);
+        }
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        return response()->json(['ok' => true, 'message' => 'Permessi aggiornati']);
     }
 
     public function storeVatRate(Request $request): JsonResponse
@@ -100,8 +145,34 @@ class SettingsController extends Controller
 
     private function ensureGod(): void
     {
-        if (Auth::user()?->role !== 'god') {
+        if (! Auth::user()?->can('settings.manage')) {
             abort(403, 'Operazione riservata agli operatori Miticko.');
         }
+    }
+
+    /**
+     * Matrice con tutti i permessi in riga e i 4 ruoli in colonna.
+     *
+     * @return array{roles: array<string, string>, permissions: list<string>, assignments: array<string, array<string, bool>>}
+     */
+    private function permissionMatrix(): array
+    {
+        $permissions = RolesAndPermissionsSeeder::PERMISSIONS;
+
+        $assignments = [];
+        foreach (self::MANAGED_ROLES as $roleName => $_) {
+            $assigned = Role::where('name', $roleName)->first()?->permissions->pluck('name')->all() ?? [];
+            $flags = [];
+            foreach ($permissions as $perm) {
+                $flags[$perm] = in_array($perm, $assigned, true);
+            }
+            $assignments[$roleName] = $flags;
+        }
+
+        return [
+            'roles' => self::MANAGED_ROLES,
+            'permissions' => $permissions,
+            'assignments' => $assignments,
+        ];
     }
 }
