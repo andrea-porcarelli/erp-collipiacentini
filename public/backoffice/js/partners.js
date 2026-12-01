@@ -1061,8 +1061,8 @@ const initReportTables = () => {
         processing: true,
         serverSide: true,
         pagingType: 'simple',
-        lengthMenu: [[10, 25, 50], [10, 25, 50]],
-        pageLength: 10,
+        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        pageLength: 25,
         layout: {
             topStart: '',
             topEnd: '',

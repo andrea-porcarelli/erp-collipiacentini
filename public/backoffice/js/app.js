@@ -429,6 +429,8 @@ const datatable = (parameters) => {
         processing: true,
         serverSide: true,
         pagingType: 'simple',
+        pageLength: 25,
+        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
         layout: {
             topStart: '',
             bottomEnd: 'pageLength',

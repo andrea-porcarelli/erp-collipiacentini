@@ -1,4 +1,4 @@
-@props(['model', 'hasOrders' => false])
+@props(['model', 'hasOrders' => false, 'pluginVersion' => null])
 
 @php
     $billing = $model->billing ?? new \App\Models\PartnerBilling();
@@ -304,7 +304,12 @@
 
                 <hr class="my-4">
 
-                <div class="mb-2 fw-semibold">Plugin WordPress</div>
+                <div class="mb-2 fw-semibold d-flex align-items-center gap-2">
+                    <span>Plugin WordPress</span>
+                    @if($pluginVersion)
+                        <x-chip label="v{{ $pluginVersion }}" appearance="Resting" />
+                    @endif
+                </div>
                 <div class="d-flex align-items-center gap-3">
                     <x-button
                         :href="route('partners.plugin-download', $model)"

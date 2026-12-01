@@ -30,7 +30,7 @@
 
         {{-- Tabs Content --}}
         <div class="tab-content mt-spacing-xl" id="partnerTabsContent">
-            <x-backoffice.partner.tab-info        :model="$model" :hasOrders="$hasOrders" />
+            <x-backoffice.partner.tab-info        :model="$model" :hasOrders="$hasOrders" :pluginVersion="$pluginVersion ?? null" />
             <x-backoffice.partner.tab-commissions :model="$model" />
             <x-backoffice.partner.tab-policy :model="$model" type="contatti" field="contacts_content" label="Contatti" slug="contatti" panelId="partner-contacts-panel" />
             @if($isGod)

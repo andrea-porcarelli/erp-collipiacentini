@@ -57,9 +57,38 @@ class PartnerController extends CrudController
         $model = $this->interface->find($id);
         $model->loadMissing('billing', 'logo');
         $hasOrders = $model->orders()->exists();
+        $pluginVersion = $this->readPluginVersion();
 
-        return view('backoffice.'.$this->path.'.show', compact('model', 'hasOrders'))
+        return view('backoffice.'.$this->path.'.show', compact('model', 'hasOrders', 'pluginVersion'))
             ->with('path', $this->path);
+    }
+
+    /**
+     * Legge il campo `Version:` dall'header di `miticko/miticko.php` dentro
+     * lo zip shipped. Cache per mtime del file: si invalida da sé quando
+     * sostituisci lo zip (vedi `WpPluginService`).
+     */
+    private function readPluginVersion(): ?string
+    {
+        $path = storage_path('app/wp-plugin/miticko-latest.zip');
+        if (! is_file($path)) {
+            return null;
+        }
+
+        return \Illuminate\Support\Facades\Cache::remember(
+            'wp-plugin:version:'.filemtime($path),
+            now()->addDay(),
+            function () use ($path) {
+                $zip = new \ZipArchive();
+                if ($zip->open($path) !== true) {
+                    return null;
+                }
+                $header = $zip->getFromName('miticko/miticko.php') ?: '';
+                $zip->close();
+
+                return preg_match('/^\s*\*\s*Version:\s*(\S+)/mi', $header, $m) ? $m[1] : null;
+            }
+        );
     }
 
     public function settings(): View
