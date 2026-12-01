@@ -29,7 +29,7 @@ return [
 
     // Middleware applicati al gruppo di rotte. L'host aggiunge qui il proprio
     // middleware di autorizzazione (es. 'super_admin').
-    'route_middleware' => ['web', 'auth', 'god'],
+    'route_middleware' => ['web', 'auth', 'role:miticko-admin'],
 
     // ------------------------------------------------------------------
     // Comandi consentiti
