@@ -760,15 +760,13 @@ const consentState = new Map(); // domId → { editor, translations:{iso:html}, 
 const partnerConsentsBasePath = () => `/partners/${window.PARTNER_ID}/consents`;
 
 const markConsentItemDirty = ($item) => {
-    $item.find('> .card-miticko .btn-save-card, .card-miticko .btn-save-card')
-        .first()
+    $item.find('.btn-save-card').first()
         .attr('data-mode', 'buttonSize-Medium buttonEmphasis-High buttonAppearance-Primary');
 };
 
 const clearConsentItemDirty = ($item) => {
-    $item.find('> .card-miticko .btn-save-card, .card-miticko .btn-save-card')
-        .first()
-        .attr('data-mode', 'medium disabled');
+    $item.find('.btn-save-card').first()
+        .attr('data-mode', 'buttonSize-Medium buttonEmphasis-Medium  buttonAppearance-Disabled');
 };
 
 const setConsentDirty = ($item, dirty = true) => {
