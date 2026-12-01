@@ -141,6 +141,7 @@ class OrderController extends Controller
             'city' => ['nullable', 'string', 'max:120'],
             'zip_code' => ['nullable', 'string', 'max:20'],
             'fiscal_code' => ['nullable', 'string', 'max:30'],
+            'birth_date' => ['nullable', 'date'],
             'privacy_accepted' => ['required', 'accepted'],
             'newsletter' => ['nullable', 'boolean'],
             'consents_payload' => ['nullable', 'array'],

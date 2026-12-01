@@ -822,28 +822,38 @@
         renderCustomerStep() {
             const fieldsContainer = this.refs.modalCustomerFields;
             fieldsContainer.textContent = '';
-            const requiredFields = new Set(['name', 'surname', 'email'].concat(
-                (this.state.product.customer_fields || []).filter(f => f.required).map(f => f.key)
-            ));
-            const optionalFields = (this.state.product.customer_fields || []).filter(f => !f.required).map(f => f.key);
-            const allFields = [
-                {key: 'name', label: 'Nome'}, {key: 'surname', label: 'Cognome'},
-                {key: 'email', label: 'Email', type: 'email'},
-                {key: 'phone', label: 'Telefono'}, {key: 'fiscal_code', label: 'Codice fiscale'},
-                {key: 'address', label: 'Indirizzo'}, {key: 'city', label: 'Città'}, {key: 'zip_code', label: 'CAP'},
+
+            // Mapping tra la "key" del customer_field_type (lato backend) e la colonna
+            // del cart/Order (`name` dell'input) + il tipo HTML da usare.
+            const fieldSpec = {
+                phone:      {name: 'phone',       type: 'tel'},
+                tax_code:   {name: 'fiscal_code', type: 'text'},
+                birth_date: {name: 'birth_date',  type: 'date'},
+                address:    {name: 'address',     type: 'text'},
+                city:       {name: 'city',        type: 'text'},
+                zip_code:   {name: 'zip_code',    type: 'text'},
+            };
+
+            const baseFields = [
+                {key: 'name',    name: 'name',    label: 'Nome',    type: 'text',  required: true},
+                {key: 'surname', name: 'surname', label: 'Cognome', type: 'text',  required: true},
+                {key: 'email',   name: 'email',   label: 'Email',   type: 'email', required: true},
             ];
-            allFields.forEach(f => {
-                const isReq = requiredFields.has(f.key);
-                const isOpt = optionalFields.includes(f.key);
-                if (!isReq && !isOpt) return;
+
+            const dynamicFields = (this.state.product.customer_fields || []).map(f => {
+                const spec = fieldSpec[f.key] || {name: f.key, type: 'text'};
+                return {key: f.key, name: spec.name, type: spec.type, label: f.label || f.key, required: !!f.required};
+            });
+
+            baseFields.concat(dynamicFields).forEach(f => {
                 const div = document.createElement('div');
-                div.className = 'mw-field' + (isReq ? ' required' : '');
+                div.className = 'mw-field' + (f.required ? ' required' : '');
                 const label = document.createElement('label');
                 label.textContent = f.label;
                 const input = document.createElement('input');
-                input.type = f.type || 'text';
-                input.name = f.key;
-                if (isReq) input.required = true;
+                input.type = f.type;
+                input.name = f.name;
+                if (f.required) input.required = true;
                 div.appendChild(label);
                 div.appendChild(input);
                 fieldsContainer.appendChild(div);
