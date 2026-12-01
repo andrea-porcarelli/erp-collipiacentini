@@ -16,7 +16,7 @@ class UserRepository extends CrudRepository implements UserInterface
     public function filters(array $filters): Builder
     {
         return $this->builder()
-            ->where('role', '!=', 'customer')
+            ->where(fn ($q) => $q->whereNull('role')->orWhere('role', '!=', 'customer'))
             ->when(isset($filters['name']), function ($q) use ($filters) {
                 $q->where('name', 'like', '%'.$filters['name'].'%');
             });
