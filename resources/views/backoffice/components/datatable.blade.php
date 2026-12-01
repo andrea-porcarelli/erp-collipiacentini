@@ -1,7 +1,7 @@
 <div class="actions">
     @if (in_array('impersonate', $options) && Auth::user()->canImpersonate() && $item->canBeImpersonated())
         <a href="{{ route('impersonate', $item->id) }}" title="Impersona">
-            <x-button label="Impersona" size="Small" leading="fa-user-secret"/>
+            <x-icon-button label="" size="Small" icon="fa-user-secret" />
         </a>
     @endif
     @if (in_array('edit', $options))

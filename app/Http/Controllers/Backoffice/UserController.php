@@ -187,7 +187,7 @@ class UserController extends CrudController
                     }
                 });
 
-            return $this->editColumns(datatables()->of($elements), $this->route_name(__CLASS__), ['impersonate', 'edit', 'status'])
+            return $this->editColumns(datatables()->of($elements), $this->route_name(__CLASS__), ['impersonate', 'edit'])
                 ->addColumn('role', function ($item) {
                     if ($item->role === 'partner') {
                         return 'Collaboratore';
@@ -208,7 +208,6 @@ class UserController extends CrudController
 
                     return ' - ';
                 })
-                ->rawColumns(['status'])
                 ->toJson();
         } catch (\Exception $e) {
             return $this->exception($e);
