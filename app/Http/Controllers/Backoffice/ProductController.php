@@ -315,8 +315,6 @@ class ProductController extends CrudController
 
     private function updateResellers(Product $product, UpdateProductRequest $request): void
     {
-        abort_unless(Auth::user()?->role === 'god', 403);
-
         $ids = collect($request->input('reseller_partner_ids', []))
             ->map(fn ($v) => (int) $v)
             ->filter(fn ($id) => $id > 0 && $id !== (int) $product->partner_id)

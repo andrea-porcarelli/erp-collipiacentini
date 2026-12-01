@@ -29,7 +29,7 @@
         @if(Auth::user()->role == 'god')
             <x-navigation-item label="Impostazioni" icon="fa fa-gear" route="admin.settings" :is_active="$active === 'admin-settings'" />
             <x-navigation-item label="Strumenti di sistema" icon="fa fa-gears" route="system.tools" :is_active="$active === 'system-tools'" />
-        @elseif(Auth::user()->role == 'partner' && Auth::user()->partner_id)
+        @elseif(in_array(Auth::user()->role, ['admin', 'partner']) && Auth::user()->partner_id)
             <x-navigation-item label="Impostazioni" icon="fa fa-gear" route="settings" :is_active="$active === 'settings'" />
         @endif
         <form method="POST" action="{{ route('logout') }}" class="item">

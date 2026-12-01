@@ -308,12 +308,16 @@ class PartnerController extends CrudController
 
         $config = $this->buildPartnerPluginConfig($partner);
         $zip->addFromString('miticko/includes/miticko-partner-config.php', $config);
+
+        $pluginHeader = $zip->getFromName('miticko/miticko.php') ?: '';
+        $version = preg_match('/^\s*\*\s*Version:\s*(\S+)/mi', $pluginHeader, $m) ? $m[1] : null;
+
         $zip->close();
 
-        $downloadName = sprintf(
-            'miticko-%s.zip',
-            Str::slug($partner->partner_code ?? $partner->partner_name ?? ('partner-'.$partner->id))
-        );
+        $partnerSlug = Str::slug($partner->partner_code ?? $partner->partner_name ?? ('partner-'.$partner->id));
+        $downloadName = $version
+            ? sprintf('miticko-v%s-%s.zip', $version, $partnerSlug)
+            : sprintf('miticko-%s.zip', $partnerSlug);
 
         return response()->download($tmpPath, $downloadName, [
             'Content-Type' => 'application/zip',

@@ -61,7 +61,7 @@ class UserController extends CrudController
             'role' => $request->get('role'),
         ];
 
-        if ($request->get('role') === 'partner') {
+        if (in_array($request->get('role'), ['partner', 'admin'], true)) {
             $data['partner_id'] = $request->get('partner_id');
         }
 

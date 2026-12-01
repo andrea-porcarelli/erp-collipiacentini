@@ -21,7 +21,7 @@ class StoreUserRequest extends FormRequest
             'role' => ['required', 'in:god,admin,operator,partner,company,customer'],
         ];
 
-        if ($this->get('role') === 'partner') {
+        if (in_array($this->get('role'), ['partner', 'admin'], true)) {
             $rules['partner_id'] = ['required', 'exists:partners,id'];
         }
 

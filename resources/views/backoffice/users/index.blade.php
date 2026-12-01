@@ -99,7 +99,7 @@
                     role: role,
                 };
 
-                if (role === 'partner') {
+                if (role === 'partner' || role === 'admin') {
                     data.partner_id = $(`#create-user select[name='partner_id']`).val();
                 }
                 if (role === 'company') {
