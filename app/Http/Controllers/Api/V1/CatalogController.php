@@ -162,7 +162,13 @@ class CatalogController extends Controller
         $partner = $request->get('partner');
 
         if ($partner instanceof Partner) {
-            return Product::where('partner_id', $partner->id);
+            // Prodotti di cui il partner è proprietario + prodotti di altri
+            // partner su cui è stato autorizzato come reseller (pivot
+            // product_reseller_partners). Il plugin WP vede entrambi.
+            return Product::where(function ($q) use ($partner) {
+                $q->where('partner_id', $partner->id)
+                    ->orWhereHas('resellerPartners', fn ($r) => $r->where('partners.id', $partner->id));
+            });
         }
 
         return Product::query();

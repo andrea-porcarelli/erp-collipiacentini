@@ -118,6 +118,42 @@ class Product extends LogsModel
         return $this->belongsToMany(Partner::class, 'product_reseller_partners')->withTimestamps();
     }
 
+    public function resellerContents(): HasMany
+    {
+        return $this->hasMany(ProductResellerContent::class);
+    }
+
+    private array $resellerContentCache = [];
+
+    public function resellerContentField(string $field, int $partnerId, ?string $locale = null): ?string
+    {
+        $locale = $locale ?? app()->getLocale();
+
+        if (! isset($this->resellerContentCache[$partnerId][$locale])) {
+            $this->resellerContentCache[$partnerId][$locale] = $this->resellerContents()
+                ->where('partner_id', $partnerId)
+                ->whereHas('language', fn ($q) => $q->where('iso_code', $locale))
+                ->pluck('value', 'field');
+        }
+
+        return $this->resellerContentCache[$partnerId][$locale]->get($field);
+    }
+
+    public function setResellerContentFields(array $fields, int $partnerId, ?string $locale = null): void
+    {
+        $locale = $locale ?? app()->getLocale();
+        $language = \App\Models\Language::where('iso_code', $locale)->firstOrFail();
+
+        foreach ($fields as $field => $value) {
+            $this->resellerContents()->updateOrCreate(
+                ['partner_id' => $partnerId, 'language_id' => $language->id, 'field' => $field],
+                ['value' => $value]
+            );
+        }
+
+        unset($this->resellerContentCache[$partnerId][$locale]);
+    }
+
     public function features(): BelongsToMany
     {
         return $this->belongsToMany(ProductFeature::class)->withTimestamps();

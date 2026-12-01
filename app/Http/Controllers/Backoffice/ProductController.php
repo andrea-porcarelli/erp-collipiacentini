@@ -67,10 +67,21 @@ class ProductController extends CrudController
                 ->orderBy('created_at', 'desc');
 
             if (in_array($user->role, ['partner', 'admin'])) {
-                $elements->where('partner_id', $user->partner_id);
+                $partnerId = $user->partner_id;
+                $elements->where(function ($q) use ($partnerId) {
+                    $q->where('partner_id', $partnerId)
+                        ->orWhereHas('resellerPartners', fn ($r) => $r->where('partners.id', $partnerId));
+                });
             }
 
             return $this->editColumns(datatables()->of($elements), $this->route_name(__CLASS__), ['edit'])
+                ->addColumn('is_reseller', function ($item) use ($user) {
+                    if (! isset($user->partner_id)) {
+                        return false;
+                    }
+
+                    return (int) $item->partner_id !== (int) $user->partner_id;
+                })
                 ->addColumn('created_at', function ($item) {
                     return Utils::data_long($item->created_at);
                 })
@@ -673,9 +684,34 @@ class ProductController extends CrudController
             return;
         }
 
-        if ($user->role === 'partner' && $product->partner_id !== $user->partner_id) {
+        if ($user->role === 'partner') {
+            if ((int) $product->partner_id === (int) $user->partner_id) {
+                return;
+            }
+
+            if ($product->resellerPartners()->where('partners.id', $user->partner_id)->exists()) {
+                return;
+            }
+
             abort(403);
         }
+    }
 
+    private function isResellerContext(Product $product): bool
+    {
+        $user = Auth::user();
+
+        if (! $user || $user->role !== 'partner' || empty($user->partner_id)) {
+            return false;
+        }
+
+        return (int) $product->partner_id !== (int) $user->partner_id;
+    }
+
+    private function assertOwnerOnly(Product $product): void
+    {
+        if ($this->isResellerContext($product)) {
+            abort(403, 'Sezione modificabile solo dal proprietario del prodotto.');
+        }
     }
 }

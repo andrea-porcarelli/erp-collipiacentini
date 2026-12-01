@@ -99,6 +99,25 @@ class Partner extends LogsModel
         'termini-condizioni' => ['field' => 'terms_conditions', 'title' => 'Termini e Condizioni'],
     ];
 
+    public function isPluginMode(): bool
+    {
+        return $this->sale_method === 'none';
+    }
+
+    public function isWhitelabelMode(): bool
+    {
+        return in_array($this->sale_method, ['whitelabel_domain', 'whitelabel_no_domain'], true);
+    }
+
+    public function isResellerOf(Product $product): bool
+    {
+        if ((int) $product->partner_id === (int) $this->id) {
+            return false;
+        }
+
+        return $product->resellerPartners()->where('partners.id', $this->id)->exists();
+    }
+
     public function pageUrl(string $slug): string
     {
         $slugPath = ltrim($slug, '/');
