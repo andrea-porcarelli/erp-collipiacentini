@@ -1,5 +1,6 @@
 <?php
 
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -7,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // La migration è auto-sufficiente: se il seeder dei ruoli/permessi non
+        // è ancora stato eseguito, lo invoca ora. Idempotente.
+        (new RolesAndPermissionsSeeder)->run();
+
         $roles = DB::table('roles')->whereIn('name', [
             'miticko-admin',
             'miticko-collaboratore',
@@ -17,7 +22,7 @@ return new class extends Migration
         $required = ['miticko-admin', 'miticko-collaboratore', 'partner-admin', 'partner-collaboratore'];
         foreach ($required as $name) {
             if (! isset($roles[$name])) {
-                throw new \RuntimeException("Spatie role '{$name}' mancante: eseguire RolesAndPermissionsSeeder prima di questa migration.");
+                throw new \RuntimeException("Spatie role '{$name}' non creato dal seeder: verificare RolesAndPermissionsSeeder.");
             }
         }
 
