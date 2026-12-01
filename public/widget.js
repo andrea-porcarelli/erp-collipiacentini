@@ -520,6 +520,7 @@
             this.container = container;
             this.productId = container.getAttribute('data-miticko-product-id');
             if (!this.productId) throw new Error('data-miticko-product-id mancante');
+            this.hostPartnerId = container.getAttribute('data-miticko-host-partner-id') || '';
             this.shadow = container.attachShadow({mode: 'open'});
             this.state = {
                 step: 'date',
@@ -543,7 +544,7 @@
 
             // Fetch prodotto per conoscere brand del partner
             try {
-                this.state.product = await this.api(API_PUBLIC + '/products/' + encodeURIComponent(this.productId));
+                this.state.product = await this.api(API_PUBLIC + '/products/' + encodeURIComponent(this.productId) + this.hostQuery());
             } catch (e) {
                 this.shadow.innerHTML = '<div class="mw-error">Impossibile caricare il prodotto: ' + e.message + '</div>';
                 return;
@@ -681,6 +682,10 @@
             return body;
         }
 
+        hostQuery() {
+            return this.hostPartnerId ? '?host_partner_id=' + encodeURIComponent(this.hostPartnerId) : '';
+        }
+
         showError(msg) {
             this.refs.error.textContent = msg;
             this.refs.error.style.display = 'block';
@@ -765,7 +770,7 @@
         // STEP 3 ------------------------------------------------------------
         async loadProductAndRenderVariants() {
             try {
-                this.state.product = await this.api(API_PUBLIC + '/products/' + encodeURIComponent(this.productId) + '?date=' + encodeURIComponent(this.state.date));
+                this.state.product = await this.api(API_PUBLIC + '/products/' + encodeURIComponent(this.productId) + '?date=' + encodeURIComponent(this.state.date) + (this.hostPartnerId ? '&host_partner_id=' + encodeURIComponent(this.hostPartnerId) : ''));
             } catch (e) { this.showError('Impossibile caricare le varianti: ' + e.message); return; }
 
             this.refs.ticketQuantity.innerHTML = '';

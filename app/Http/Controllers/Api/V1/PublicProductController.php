@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Partner;
 use App\Models\Product;
 use App\Services\ProductAvailabilityService;
 use Illuminate\Http\JsonResponse;
@@ -11,6 +12,25 @@ use Illuminate\Http\Request;
 class PublicProductController extends Controller
 {
     public function __construct(private ProductAvailabilityService $service) {}
+
+    /**
+     * Risolve il partner host dalla query (host_partner_id).
+     * Il brand ereditato dal widget sul frontend è SEMPRE quello del partner con
+     * cui è attivato il collegamento (il titolare dell'installazione WP che
+     * ospita il widget), non del partner proprietario del prodotto.
+     */
+    private function resolveHostPartner(Request $request): ?Partner
+    {
+        $id = $request->query('host_partner_id');
+        if (! is_string($id) && ! is_numeric($id)) {
+            return null;
+        }
+        $id = (int) $id;
+        if ($id <= 0) {
+            return null;
+        }
+        return Partner::find($id);
+    }
 
     public function show(Request $request, string $id): JsonResponse
     {
@@ -67,6 +87,9 @@ class PublicProductController extends Controller
                 ])->values()->all()
             : [];
 
+        $hostPartner = $this->resolveHostPartner($request);
+        $brandPartner = $hostPartner ?? $product->partner;
+
         return response()->json([
             'id' => 'ERP-PROD-'.$product->id,
             'sku' => $product->product_code,
@@ -85,9 +108,9 @@ class PublicProductController extends Controller
             'partner' => $product->partner ? [
                 'id' => $product->partner->id,
                 'name' => $product->partner->partner_name,
-                'brand' => $product->partner->brand,
-                'css_style' => $product->partner->css_style,
-                'default_layout_mode' => $product->partner->default_layout_mode,
+                'brand' => $brandPartner->brand,
+                'css_style' => $brandPartner->css_style,
+                'default_layout_mode' => $brandPartner->default_layout_mode,
                 'consents_enabled' => $consentsEnabled,
             ] : null,
         ]);
