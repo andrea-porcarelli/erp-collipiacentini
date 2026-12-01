@@ -152,6 +152,9 @@
         .mw-field.required label::after { content: " *"; color: var(--error, #b32d2e); }
         .mw-consent { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text-secondary, #666); }
         .mw-consent input { margin-top: 3px; }
+        .mw-consent .consent-text { line-height: 1.4; }
+        .mw-consent .consent-text p { margin: 0; }
+        .mw-consent .consent-text p + p { margin-top: 4px; }
         .mw-summary { padding: 12px 14px; background: var(--background-global-paper2, #fafafa); border-radius: 8px; margin-bottom: 12px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text-main, #0d0d0d); }
         .mw-summary-row { display: flex; justify-content: space-between; padding: 2px 0; }
         .mw-summary-total { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-default, #e6e6e6); font-weight: 600; }
