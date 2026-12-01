@@ -54,14 +54,18 @@ class PublicProductController extends Controller
             'required' => (bool) $f->is_required,
         ])->filter(fn ($f) => $f['key'] !== null)->values()->all();
 
-        $consents = ($product->partner?->consents ?? collect())
-            ->map(fn ($c) => [
-                'id' => $c->id,
-                'code' => $c->code,
-                'name' => $c->name,
-                'version' => $c->version,
-                'required' => (bool) $c->is_required,
-            ])->values()->all();
+        $consentsEnabled = (bool) ($product->partner?->consents_enabled);
+        $consents = $consentsEnabled
+            ? ($product->partner?->consents ?? collect())
+                ->map(fn ($c) => [
+                    'id' => $c->id,
+                    'code' => $c->code,
+                    'name' => $c->name,
+                    'content' => $c->contentField('content', app()->getLocale()) ?: $c->contentField('content', 'it'),
+                    'version' => $c->version,
+                    'required' => (bool) $c->is_required,
+                ])->values()->all()
+            : [];
 
         return response()->json([
             'id' => 'ERP-PROD-'.$product->id,
@@ -84,6 +88,7 @@ class PublicProductController extends Controller
                 'brand' => $product->partner->brand,
                 'css_style' => $product->partner->css_style,
                 'default_layout_mode' => $product->partner->default_layout_mode,
+                'consents_enabled' => $consentsEnabled,
             ] : null,
         ]);
     }

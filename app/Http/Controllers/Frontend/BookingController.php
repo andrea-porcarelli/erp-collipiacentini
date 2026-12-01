@@ -385,7 +385,7 @@ class BookingController extends Controller
         $partner = $request->partner;
 
         $partnerConsents = ($partner && $partner->consents_enabled)
-            ? $partner->consents()->where('is_active', true)->orderBy('position')->get()
+            ? $partner->consents()->current()->where('is_active', true)->orderBy('position')->get()
             : collect();
 
         return view('whitelabel.cart', compact('cart', 'partner', 'partnerConsents'));

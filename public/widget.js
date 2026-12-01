@@ -471,6 +471,45 @@
     }
 
     // ---------------------------------------------------------------------------
+    // HTML sanitizer per i testi dei consensi (redatti via WYSIWYG lato admin).
+    // Allowlist minima — qualunque altro tag/attributo viene strippato. Rifiuta
+    // esplicitamente href con schema javascript:/data:.
+    // ---------------------------------------------------------------------------
+    const CONSENT_ALLOWED_TAGS = new Set(['A', 'B', 'STRONG', 'I', 'EM', 'U', 'BR', 'P', 'SPAN', 'UL', 'OL', 'LI']);
+    const CONSENT_ALLOWED_ATTRS_A = new Set(['href', 'target', 'rel', 'title']);
+    function sanitizeConsentHtml(raw) {
+        const doc = new DOMParser().parseFromString('<div>' + (raw || '') + '</div>', 'text/html');
+        const root = doc.body.firstChild;
+        const scrub = (node) => {
+            const children = Array.from(node.childNodes);
+            for (const child of children) {
+                if (child.nodeType === 1) {
+                    if (!CONSENT_ALLOWED_TAGS.has(child.tagName)) {
+                        while (child.firstChild) node.insertBefore(child.firstChild, child);
+                        node.removeChild(child);
+                        continue;
+                    }
+                    const allowed = child.tagName === 'A' ? CONSENT_ALLOWED_ATTRS_A : null;
+                    for (const attr of Array.from(child.attributes)) {
+                        if (!allowed || !allowed.has(attr.name.toLowerCase())) {
+                            child.removeAttribute(attr.name);
+                        }
+                    }
+                    if (child.tagName === 'A') {
+                        const href = (child.getAttribute('href') || '').trim();
+                        if (/^\s*(javascript|data|vbscript):/i.test(href)) {
+                            child.removeAttribute('href');
+                        }
+                    }
+                    scrub(child);
+                }
+            }
+        };
+        scrub(root);
+        return root.innerHTML;
+    }
+
+    // ---------------------------------------------------------------------------
     // Widget class
     // ---------------------------------------------------------------------------
     class MitickoWidget {
@@ -861,32 +900,55 @@
 
             const consentsContainer = this.refs.modalConsents;
             consentsContainer.textContent = '';
-            (this.state.product.consents || []).forEach(c => {
-                const label = document.createElement('label');
-                label.className = 'mw-consent';
-                const input = document.createElement('input');
-                input.type = 'checkbox';
-                input.dataset.consent = c.code || '';
-                if (c.required) input.required = true;
-                const span = document.createElement('span');
-                span.textContent = (c.name || '') + (c.required ? ' *' : '');
-                label.appendChild(input);
-                label.appendChild(span);
-                consentsContainer.appendChild(label);
-            });
-            const hasPrivacy = (this.state.product.consents || []).some(c => (c.code || '').toLowerCase().includes('privacy'));
-            if (!hasPrivacy) {
-                const label = document.createElement('label');
-                label.className = 'mw-consent';
-                const input = document.createElement('input');
-                input.type = 'checkbox';
-                input.name = 'privacy_accepted';
-                input.required = true;
-                const span = document.createElement('span');
-                span.textContent = 'Accetto l\'informativa privacy *';
-                label.appendChild(input);
-                label.appendChild(span);
-                consentsContainer.appendChild(label);
+            const partnerConsents = this.state.product.consents || [];
+            if (partnerConsents.length > 0) {
+                // Stesso set del funnel whitelabel: label HTML completo dal
+                // `content` del PartnerConsent, fallback a `name` se mancante.
+                partnerConsents.forEach(c => {
+                    const label = document.createElement('label');
+                    label.className = 'mw-consent';
+                    const input = document.createElement('input');
+                    input.type = 'checkbox';
+                    input.dataset.consent = c.code || '';
+                    if (c.required) input.required = true;
+                    const span = document.createElement('span');
+                    span.className = 'consent-text';
+                    if (c.content) {
+                        span.innerHTML = sanitizeConsentHtml(c.content);
+                    } else {
+                        span.textContent = (c.name || '') + (c.required ? ' *' : '');
+                    }
+                    label.appendChild(input);
+                    label.appendChild(span);
+                    consentsContainer.appendChild(label);
+                });
+            } else {
+                // Fallback allineato a whitelabel/cart.blade.php quando il
+                // partner non ha consensi (consents_enabled=false o lista vuota).
+                const privacyLabel = document.createElement('label');
+                privacyLabel.className = 'mw-consent';
+                const privacyInput = document.createElement('input');
+                privacyInput.type = 'checkbox';
+                privacyInput.name = 'privacy_accepted';
+                privacyInput.required = true;
+                const privacySpan = document.createElement('span');
+                privacySpan.className = 'consent-text';
+                privacySpan.innerHTML = sanitizeConsentHtml('Accetto la <a href="#" target="_blank">Privacy Policy</a>');
+                privacyLabel.appendChild(privacyInput);
+                privacyLabel.appendChild(privacySpan);
+                consentsContainer.appendChild(privacyLabel);
+
+                const newsLabel = document.createElement('label');
+                newsLabel.className = 'mw-consent';
+                const newsInput = document.createElement('input');
+                newsInput.type = 'checkbox';
+                newsInput.name = 'newsletter';
+                const newsSpan = document.createElement('span');
+                newsSpan.className = 'consent-text';
+                newsSpan.textContent = 'Desidero ricevere comunicazioni commerciali';
+                newsLabel.appendChild(newsInput);
+                newsLabel.appendChild(newsSpan);
+                consentsContainer.appendChild(newsLabel);
             }
         }
 
