@@ -240,20 +240,20 @@ class Product extends LogsModel
             return $this->attributes['product_code'];
         }
 
-        if (! isset($this->category)) {
+        if (! $this->id) {
             return ' #---- ';
         }
 
-        return isset($this->partner) ? sprintf('%s-%s%s', $this->category->category_code, $this->partner->partner_code, str_pad($this->id, 5, '0', STR_PAD_LEFT)) : ' - ';
+        return self::composeProductCode((int) $this->id) ?? ' #---- ';
     }
 
-    public static function composeProductCode(int $id, ?string $categoryCode, ?string $partnerCode): ?string
+    public static function composeProductCode(int $id): ?string
     {
-        if (! $categoryCode || ! $partnerCode || $id <= 0) {
+        if ($id <= 0) {
             return null;
         }
 
-        return sprintf('%s-%s%s', $categoryCode, $partnerCode, str_pad((string) $id, 5, '0', STR_PAD_LEFT));
+        return 'MTK-'.str_pad((string) $id, 5, '0', STR_PAD_LEFT);
     }
 
     protected static function booted(): void
@@ -263,15 +263,7 @@ class Product extends LogsModel
                 return;
             }
 
-            if (! $product->category_id || ! $product->partner_id) {
-                return;
-            }
-
-            $code = self::composeProductCode(
-                $product->id,
-                $product->category?->category_code,
-                $product->partner?->partner_code,
-            );
+            $code = self::composeProductCode((int) $product->id);
 
             if (! $code) {
                 return;
