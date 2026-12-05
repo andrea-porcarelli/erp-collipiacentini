@@ -409,7 +409,7 @@ class Product extends LogsModel
         try {
             $slugProduct = Str::slug($this->meta_title ?? $this->label ?? 'product');
 
-            return 'https://'.$domain.'/shop/'.$slugProduct.'/'.$this->product_code.'.html';
+            return 'https://'.$domain.'/'.$slugProduct.'_'.$this->product_code.'.html';
         } catch (\Exception $e) {
             return $this->route;
         }
