@@ -13,6 +13,7 @@ use App\Services\OrderLogger;
 use App\Services\ProductAvailabilityService;
 use App\Services\ProductSeoService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -110,7 +111,7 @@ class BookingController extends Controller
         return view('whitelabel.page', compact('partner', 'title', 'content', 'page'));
     }
 
-    public function product(Request $request, string $slugProduct, string $productCode): View|RedirectResponsez
+    public function product(Request $request, string $slugProduct, string $productCode): View|RedirectResponse
     {
         // productCode format (see Product::composeProductCode): "MTK-{5-digit-zero-padded-id}".
         $product = Product::with([
