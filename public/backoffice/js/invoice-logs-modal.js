@@ -116,13 +116,21 @@
             }).join('') || '<div class="inv-log-empty">Nessun tentativo registrato.</div>';
 
             const xmlUrl = `/orders/${data.order_id}/invoices/${inv.id}/fatturapa.xml`;
+            const ficButton = inv.web_url
+                ? `<a href="${escapeHtml(inv.web_url)}" target="_blank" rel="noopener" class="btn btn-sm btn-primary" title="Apri la bozza su Fatture in Cloud per revisione e invio allo SdI">
+                        <i class="fa-regular fa-arrow-up-right-from-square"></i> Apri su FIC
+                   </a>`
+                : '';
             $container.append(`
                 <div class="inv-log-invoice">
                     <div class="d-flex align-items-start justify-content-between gap-2">
                         <h4>${recipientLabel(inv.recipient_type)} — ${escapeHtml(inv.recipient_name || '—')}</h4>
-                        <a href="${xmlUrl}" class="btn btn-sm btn-outline-secondary" title="Scarica XML FatturaPA (SdI compliance)">
-                            <i class="fa-regular fa-download"></i> XML FatturaPA
-                        </a>
+                        <div class="d-flex gap-2">
+                            ${ficButton}
+                            <a href="${xmlUrl}" class="btn btn-sm btn-outline-secondary" title="Scarica XML FatturaPA (SdI compliance)">
+                                <i class="fa-regular fa-download"></i> XML FatturaPA
+                            </a>
+                        </div>
                     </div>
                     <div class="inv-log-meta">
                         <span><b>Stato:</b> ${status}</span>

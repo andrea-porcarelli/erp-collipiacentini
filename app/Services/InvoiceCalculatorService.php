@@ -44,6 +44,7 @@ class InvoiceCalculatorService
                         'quantity' => (int) $item->quantity,
                         'unit_amount' => $amounts[self::LINE_MITICKO.'_unit'],
                         'total' => $amounts[self::LINE_MITICKO],
+                        'vat_rate' => $this->vatForCode(self::LINE_MITICKO, $item, $partner, $amounts),
                     ];
                 }
 
@@ -54,6 +55,7 @@ class InvoiceCalculatorService
                         'quantity' => (int) $item->quantity,
                         'unit_amount' => $amounts[self::LINE_BANK.'_unit'],
                         'total' => $amounts[self::LINE_BANK],
+                        'vat_rate' => $this->vatForCode(self::LINE_BANK, $item, $partner, $amounts),
                     ];
                 }
 
@@ -64,6 +66,7 @@ class InvoiceCalculatorService
                         'quantity' => (int) $item->quantity,
                         'unit_amount' => $amounts[self::LINE_PRESALE.'_unit'],
                         'total' => $amounts[self::LINE_PRESALE],
+                        'vat_rate' => $this->vatForCode(self::LINE_PRESALE, $item, $partner, $amounts),
                     ];
                 }
 
@@ -228,6 +231,40 @@ class InvoiceCalculatorService
             'pec' => $billing?->pec_email,
             'sdi_code' => $billing?->sdi_code,
         ];
+    }
+
+    /**
+     * Ritorna l'aliquota IVA (float) o il codice natura (es. "N3.4") applicabile a una riga
+     * commissione/prevendita, leggendo prima lo snapshot su OPI e poi il partner corrente.
+     * Per la prevendita sceglie low/high in base alla fascia effettivamente applicata
+     * (coerente con `computeAmountsForItem`).
+     */
+    private function vatForCode(string $code, OrderProductItem $item, ?\App\Models\Partner $partner, array $amounts): float|string|null
+    {
+        $pick = function (?string $snapshotKey, ?string $partnerKey) use ($item, $partner) {
+            $raw = $snapshotKey ? $item->{$snapshotKey} : null;
+            if ($raw === null || $raw === '') {
+                $raw = $partnerKey ? ($partner?->{$partnerKey}) : null;
+            }
+            if ($raw === null || $raw === '') {
+                return null;
+            }
+            $s = (string) $raw;
+            if (preg_match('/^N/i', $s)) {
+                return strtoupper($s);
+            }
+
+            return (float) $s;
+        };
+
+        return match ($code) {
+            self::LINE_MITICKO => $pick('partner_commission_miticko_variable_vat', 'commission_miticko_variable_vat'),
+            self::LINE_BANK => $pick('partner_commission_payment_vat', 'commission_payment_vat'),
+            self::LINE_PRESALE => (float) $amounts[self::LINE_PRESALE.'_unit'] === (float) ($item->partner_commission_presale_high ?? $partner?->commission_presale_high ?? -1)
+                ? $pick('partner_commission_presale_high_vat', 'commission_presale_high_vat')
+                : $pick('partner_commission_presale_low_vat', 'commission_presale_low_vat'),
+            default => null,
+        };
     }
 
     private function customerRecipient(Order $order): array

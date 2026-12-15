@@ -189,9 +189,11 @@ class OrderInvoiceController extends Controller
 
             $recipients = array_values(array_unique($request->input('recipients', [])));
             $description = (string) $request->input('description', '');
-            $issued = [];
 
-            DB::transaction(function () use ($order, $request, $recipients, $description, &$issued) {
+            // 1) Persisto le Invoice (stato `queued`) in transazione:
+            //    la transazione è veloce — solo insert DB, senza round-trip HTTP verso FIC.
+            $pendingInvoices = DB::transaction(function () use ($order, $request, $recipients, $description) {
+                $created = [];
                 foreach ($recipients as $recipient) {
                     $flags = $this->extractFlags($request, $recipient);
                     $computed = $this->calculator->computeForOrder($order, $flags);
@@ -204,7 +206,7 @@ class OrderInvoiceController extends Controller
                     // Default: cliente privato → SDI convenzionale "0000000".
                     $sdiCode = $bucket['recipient']['sdi_code'] ?: ($recipient === Invoice::RECIPIENT_CUSTOMER ? '0000000' : null);
 
-                    $invoice = Invoice::create([
+                    $created[] = Invoice::create([
                         'order_id' => $order->id,
                         'recipient_type' => $recipient,
                         'partner_id' => $recipient === Invoice::RECIPIENT_PARTNER ? $order->partner_id : null,
@@ -227,16 +229,24 @@ class OrderInvoiceController extends Controller
                         'emitted_at' => now(),
                         'emitted_by_user_id' => Auth::id(),
                     ]);
-
-                    $issued[] = $this->provider->send($invoice)->fresh();
                 }
+
+                return $created;
             });
 
-            if (empty($issued)) {
+            if (empty($pendingInvoices)) {
                 return response()->json([
                     'success' => false,
                     'error_message' => 'Nessuna voce da fatturare per i destinatari selezionati.',
                 ], 422);
+            }
+
+            // 2) Invio a FIC FUORI dalla transazione: la chiamata HTTP può durare secondi
+            //    e non deve tenere aperto il lock DB. Un errore qui lascia le Invoice in
+            //    `queued`/`error` — recuperabili ritentando dal modal.
+            $issued = [];
+            foreach ($pendingInvoices as $invoice) {
+                $issued[] = $this->provider->send($invoice)->fresh();
             }
 
             $hasError = collect($issued)->contains(fn ($i) => in_array($i->status, [Invoice::STATUS_ERROR, Invoice::STATUS_REJECTED], true));
@@ -244,7 +254,7 @@ class OrderInvoiceController extends Controller
             return response()->json([
                 'success' => ! $hasError,
                 'error_message' => $hasError ? collect($issued)->firstWhere('status', Invoice::STATUS_ERROR)?->provider_error : null,
-                'invoices' => $issued,
+                'invoices' => collect($issued)->map(fn (Invoice $i) => array_merge($i->toArray(), ['web_url' => $i->webUrl()]))->all(),
             ]);
         } catch (\Exception $e) {
             return $this->exception($e, $request);
@@ -289,6 +299,7 @@ class OrderInvoiceController extends Controller
                     'provider' => $invoice->provider,
                     'provider_id' => $invoice->provider_id,
                     'provider_error' => $invoice->provider_error,
+                    'web_url' => $invoice->webUrl(),
                     'emitted_at' => $invoice->emitted_at?->format('d/m/Y H:i:s'),
                     'emitted_by' => $invoice->emittedBy?->email,
                     // Dati fattura "pre-provider" utili per download anche quando è DRAFT

@@ -12,7 +12,13 @@
         </div>
 
         <div id="invoice-provider-warning" class="alert alert-warning d-none mb-3">
-            Provider e-invoicing non configurato: le fatture verranno salvate come <strong>bozza</strong>.
+            Provider e-invoicing non configurato: le fatture verranno salvate solo in locale.
+        </div>
+
+        <div class="alert alert-info mb-3 small">
+            <i class="fa-regular fa-circle-info me-1"></i>
+            Le fatture vengono create come <strong>bozza su Fatture in Cloud</strong>: dopo l'emissione
+            potrai aprirle da "Log invii" per revisione e trasmetterle manualmente allo SdI.
         </div>
 
         {{-- Sezione PARTNER --}}

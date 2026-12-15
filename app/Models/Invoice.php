@@ -78,4 +78,21 @@ class Invoice extends LogsModel
     {
         return $this->hasMany(InvoiceLog::class)->orderBy('attempt');
     }
+
+    /**
+     * URL diretto alla bozza su Fatture in Cloud per aprire la fattura dall'interfaccia FIC.
+     * Disponibile solo quando il provider è FIC e la chiamata di creazione ha restituito un id.
+     */
+    public function webUrl(): ?string
+    {
+        if ($this->provider !== 'fatture_in_cloud' || empty($this->provider_id)) {
+            return null;
+        }
+        $companyId = config('services.fatture_in_cloud.company_id');
+        if (empty($companyId)) {
+            return null;
+        }
+
+        return sprintf('https://secure.fattureincloud.it/%s/issued_documents/%s/edit', $companyId, $this->provider_id);
+    }
 }

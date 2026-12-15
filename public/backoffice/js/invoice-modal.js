@@ -326,9 +326,17 @@
         }).done((res) => {
             $modal().modal('hide');
             if (res.success) {
-                banner('success', 'Dati inviati al tool di fatturazione');
+                // Le fatture sono state create come BOZZA su Fatture in Cloud. L'admin apre la bozza
+                // dall'interfaccia FIC (bottone "Apri su FIC" nel modal "Log invii") per revisionare e
+                // confermare l'invio allo SdI.
+                const firstUrl = (res.invoices || []).map((i) => i.web_url).find(Boolean);
+                if (firstUrl && window.APP_BANNER) {
+                    window.APP_BANNER('success', `Bozza creata su Fatture in Cloud. <a href="${firstUrl}" target="_blank" rel="noopener" class="alert-link">Apri per revisione</a>.`);
+                } else {
+                    banner('success', 'Bozza creata su Fatture in Cloud: apri "Log invii" per revisionarla.');
+                }
             } else {
-                banner('error', `Fattura ordine #${currentOrderNumber} non inviata, riprova`);
+                banner('error', res.error_message || `Fattura ordine #${currentOrderNumber} non inviata, riprova`);
             }
             // Ricarica il DataTable (invoices/index o orders/index) senza resettare la pagina
             // corrente. `App.reloadTable` non è disponibile qui perché App è export default
