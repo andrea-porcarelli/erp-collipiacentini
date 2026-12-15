@@ -51,6 +51,11 @@ return [
         'access_token' => env('FIC_ACCESS_TOKEN'),
         'company_id' => env('FIC_COMPANY_ID'),
         'api_base' => env('FIC_API_BASE', 'https://api-v2.fattureincloud.it'),
+        // ID del "Conto di saldo" di FIC su cui registrare l'incasso Stripe.
+        // Si prende da GET /c/{company}/info/payment_accounts (o da Impostazioni → Conti di saldo
+        // sull'interfaccia FIC). Senza questo valore la bozza viene creata come "non pagata"
+        // per evitare il 422 di FIC ("necessario impostare il conto di saldo").
+        'payment_account_id' => env('FIC_PAYMENT_ACCOUNT_ID'),
     ],
 
 ];

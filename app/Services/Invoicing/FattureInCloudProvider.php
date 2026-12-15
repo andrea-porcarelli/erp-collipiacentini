@@ -29,6 +29,7 @@ class FattureInCloudProvider implements InvoiceProvider
         private ?int $companyId,
         private string $apiBase,
         private FicVatMapper $vatMapper,
+        private ?int $paymentAccountId = null,
     ) {}
 
     public function name(): string
@@ -196,12 +197,20 @@ class FattureInCloudProvider implements InvoiceProvider
             ->values()
             ->toArray();
 
-        $payments = [[
+        // FIC pretende `payment_account.id` quando lo status è "paid". Se non abbiamo
+        // configurato un conto di saldo, downgradiamo la riga a "not_paid" per evitare
+        // il 422: l'admin segnerà il pagamento manualmente dalla bozza su FIC.
+        $canMarkPaid = $isPaid && ! empty($this->paymentAccountId);
+        $payment = [
             'amount' => (float) $invoice->total,
             'due_date' => $date,
-            'paid_date' => $isPaid ? $date : null,
-            'status' => $isPaid ? 'paid' : 'not_paid',
-        ]];
+            'paid_date' => $canMarkPaid ? $date : null,
+            'status' => $canMarkPaid ? 'paid' : 'not_paid',
+        ];
+        if ($canMarkPaid) {
+            $payment['payment_account'] = ['id' => (int) $this->paymentAccountId];
+        }
+        $payments = [$payment];
 
         return [
             'data' => [

@@ -35,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
                 companyId: $config['company_id'] ? (int) $config['company_id'] : null,
                 apiBase: $config['api_base'] ?? 'https://api-v2.fattureincloud.it',
                 vatMapper: $app->make(FicVatMapper::class),
+                paymentAccountId: ! empty($config['payment_account_id']) ? (int) $config['payment_account_id'] : null,
             );
 
             return $provider->isConfigured() ? $provider : new NullInvoiceProvider;
