@@ -262,6 +262,39 @@ class OrderInvoiceController extends Controller
     }
 
     /**
+     * Rinvia una Invoice già esistente al provider. Serve per:
+     *  - fatture rimaste `draft` perché emesse quando FIC non era configurato;
+     *  - fatture in `error` per cui vogliamo ritentare dopo aver corretto qualcosa (token,
+     *    anagrafica, aliquote).
+     * Non duplica mai: usa la stessa Invoice e appende un nuovo InvoiceLog.
+     */
+    public function resend(Order $order, Invoice $invoice): JsonResponse
+    {
+        try {
+            abort_unless($invoice->order_id === $order->id, 404);
+
+            // Fatture già accettate/inviate su FIC non vanno ritoccate: evita doppio invio.
+            if (in_array($invoice->status, [Invoice::STATUS_SENT, Invoice::STATUS_ACCEPTED], true)) {
+                return response()->json([
+                    'success' => false,
+                    'error_message' => 'Fattura già trasmessa al provider: apri la bozza su Fatture in Cloud per intervenire.',
+                ], 422);
+            }
+
+            $issued = $this->provider->send($invoice)->fresh();
+            $isError = in_array($issued->status, [Invoice::STATUS_ERROR, Invoice::STATUS_REJECTED], true);
+
+            return response()->json([
+                'success' => ! $isError,
+                'error_message' => $isError ? $issued->provider_error : null,
+                'invoice' => array_merge($issued->toArray(), ['web_url' => $issued->webUrl()]),
+            ]);
+        } catch (\Exception $e) {
+            return $this->exception($e, request());
+        }
+    }
+
+    /**
      * Scarica l'XML FatturaPA (SdI compliance) per una singola Invoice associata all'ordine.
      * Costruito on-the-fly dai dati della Invoice via FatturaPaBuilder, quindi disponibile
      * anche per fatture in stato DRAFT (quando il provider non è configurato).

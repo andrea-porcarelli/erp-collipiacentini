@@ -121,11 +121,19 @@
                         <i class="fa-regular fa-arrow-up-right-from-square"></i> Apri su FIC
                    </a>`
                 : '';
+            // Rinvio consentito per fatture non ancora accettate dal provider (draft/queued/error/rejected).
+            const canResend = ['draft', 'queued', 'error', 'rejected'].includes((inv.status || '').toLowerCase());
+            const resendButton = canResend
+                ? `<button type="button" class="btn btn-sm btn-outline-primary inv-log-resend" data-invoice-id="${inv.id}" title="Ritenta l'invio della fattura a Fatture in Cloud">
+                        <i class="fa-regular fa-paper-plane-top"></i> Rinvia
+                   </button>`
+                : '';
             $container.append(`
                 <div class="inv-log-invoice">
                     <div class="d-flex align-items-start justify-content-between gap-2">
                         <h4>${recipientLabel(inv.recipient_type)} — ${escapeHtml(inv.recipient_name || '—')}</h4>
                         <div class="d-flex gap-2">
+                            ${resendButton}
                             ${ficButton}
                             <a href="${xmlUrl}" class="btn btn-sm btn-outline-secondary" title="Scarica XML FatturaPA (SdI compliance)">
                                 <i class="fa-regular fa-download"></i> XML FatturaPA
@@ -157,6 +165,38 @@
         $(document).on('click', '#modal-invoice-logs .inv-log-row-header', function (e) {
             if ($(e.target).closest('.inv-log-download-attempt').length) return;
             $(this).closest('.inv-log-row').toggleClass('open');
+        });
+
+        // Rinvia una fattura esistente a FIC (per fatture rimaste draft/error/queued/rejected).
+        // Dopo la risposta ricarica il modal così l'admin vede il nuovo log + stato aggiornato.
+        $(document).on('click', '#modal-invoice-logs .inv-log-resend', function () {
+            const invoiceId = parseInt($(this).data('invoice-id'), 10);
+            const orderId = lastData?.order_id;
+            if (!invoiceId || !orderId) return;
+            const $btn = $(this).prop('disabled', true).html('<i class="fa-regular fa-spinner fa-spin"></i> Invio...');
+
+            $.ajax({
+                url: `/orders/${orderId}/invoices/${invoiceId}/resend`,
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                dataType: 'json',
+            }).done((res) => {
+                if (res.success) {
+                    const url = res.invoice?.web_url;
+                    const msg = url
+                        ? `Bozza creata su Fatture in Cloud. <a href="${url}" target="_blank" rel="noopener" class="alert-link">Apri per revisione</a>.`
+                        : 'Fattura rinviata correttamente.';
+                    if (window.APP_BANNER) window.APP_BANNER('success', msg);
+                    else if (typeof toastr !== 'undefined') toastr.success('Fattura rinviata correttamente');
+                } else if (typeof toastr !== 'undefined') {
+                    toastr.error(res.error_message || 'Errore durante il rinvio');
+                }
+                // Refresh modal: ricarica logs così l'admin vede il nuovo tentativo + eventuale link FIC.
+                openModal(orderId);
+            }).fail(() => {
+                if (typeof toastr !== 'undefined') toastr.error('Errore durante il rinvio');
+                $btn.prop('disabled', false).html('<i class="fa-regular fa-paper-plane-top"></i> Rinvia');
+            });
         });
 
         // Download payload JSON del singolo tentativo (quello spedito a FIC).

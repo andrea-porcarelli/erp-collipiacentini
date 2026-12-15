@@ -142,6 +142,7 @@ Route::domain($adminDomain)
             Route::post('orders/{order}/payment-link', [OrderController::class, 'paymentLink'])->name('orders.paymentLink');
             Route::get('orders/{order}/invoice/preview', [OrderInvoiceController::class, 'preview'])->name('orders.invoice.preview');
             Route::post('orders/{order}/invoice', [OrderInvoiceController::class, 'store'])->name('orders.invoice.store');
+            Route::post('orders/{order}/invoices/{invoice}/resend', [OrderInvoiceController::class, 'resend'])->name('orders.invoices.resend');
             Route::get('orders/{order}/invoices/logs', [OrderInvoiceController::class, 'logs'])->name('orders.invoices.logs');
             Route::get('orders/{order}/invoices/{invoice}/fatturapa.xml', [OrderInvoiceController::class, 'downloadXml'])->name('orders.invoices.xml');
 
