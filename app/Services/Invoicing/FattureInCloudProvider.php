@@ -176,6 +176,10 @@ class FattureInCloudProvider implements InvoiceProvider
         $date = ($invoice->emitted_at ?? now())->format('Y-m-d');
         $isPaid = $order && ! empty($order->paid_at);
 
+        // `unit_amount` nelle Invoice è il prezzo LORDO (IVA inclusa) che il cliente ha pagato
+        // su Stripe: passiamo `gross_price` così FIC ricalcola il netto a partire dal lordo
+        // con l'aliquota IVA. Usando `net_price` FIC applicherebbe IVA sopra e sballa il totale,
+        // disallineando amount_gross dalla somma dei payments (che è il lordo pagato).
         $items = collect($invoice->lines ?? [])
             ->map(function (array $line) {
                 $vat = $this->vatMapper->resolve($line['vat_rate'] ?? null);
@@ -183,7 +187,7 @@ class FattureInCloudProvider implements InvoiceProvider
                 $entry = [
                     'name' => (string) ($line['label'] ?? 'Voce'),
                     'qty' => (float) ($line['quantity'] ?? 1),
-                    'net_price' => (float) ($line['unit_amount'] ?? 0),
+                    'gross_price' => (float) ($line['unit_amount'] ?? 0),
                 ];
                 if (! empty($line['code'])) {
                     $entry['category'] = (string) $line['code'];
