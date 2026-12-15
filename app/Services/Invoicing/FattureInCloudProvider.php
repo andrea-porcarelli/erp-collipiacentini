@@ -237,6 +237,10 @@ class FattureInCloudProvider implements InvoiceProvider
                 'visible_subject' => $this->buildVisibleSubject($invoice),
                 'notes' => (string) ($invoice->description ?? ''),
                 'currency' => ['id' => $invoice->currency ?? 'EUR'],
+                // Modalità "prezzi lordi": richiesta da FIC per poter passare `gross_price`
+                // nelle items_list (i nostri unit_amount sono IVA inclusa). Senza questo flag
+                // FIC pretende `net_price` e ricalcola il lordo applicando l'IVA.
+                'use_gross_prices' => true,
                 'items_list' => $items,
                 'payments_list' => $payments,
                 'e_invoice' => true,
