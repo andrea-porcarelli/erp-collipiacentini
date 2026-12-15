@@ -30,6 +30,7 @@ class FattureInCloudProvider implements InvoiceProvider
         private string $apiBase,
         private FicVatMapper $vatMapper,
         private ?int $paymentAccountId = null,
+        private string $eiPaymentMethod = 'MP08',
     ) {}
 
     public function name(): string
@@ -244,6 +245,11 @@ class FattureInCloudProvider implements InvoiceProvider
                 'items_list' => $items,
                 'payments_list' => $payments,
                 'e_invoice' => true,
+                // FIC convalida ei_data.payment_method anche sulle bozze FE (è un campo
+                // obbligatorio dell'XML SdI). MP08 = carta di credito per i pagamenti Stripe.
+                'ei_data' => [
+                    'payment_method' => $this->eiPaymentMethod,
+                ],
             ],
         ];
     }

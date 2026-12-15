@@ -56,6 +56,10 @@ return [
         // sull'interfaccia FIC). Senza questo valore la bozza viene creata come "non pagata"
         // per evitare il 422 di FIC ("necessario impostare il conto di saldo").
         'payment_account_id' => env('FIC_PAYMENT_ACCOUNT_ID'),
+        // Codice SdI del metodo di pagamento per la fattura elettronica (MP01..MP23).
+        // Default MP08 = carta di credito (Stripe). Ammessi anche MP05 (bonifico), MP01 (contanti), ecc.
+        // FIC convalida questo campo anche quando la fattura è salvata come bozza.
+        'ei_payment_method' => env('FIC_EI_PAYMENT_METHOD', 'MP08'),
     ],
 
 ];
