@@ -97,12 +97,12 @@
         </div>
     </div>
 
-    <div class="d-flex justify-content-between align-items-center mt-3 gap-2 flex-wrap">
+    <div class="d-flex justify-content-between align-items-center mt-3 gap-2 flex-wrap" data-mode="typoBody-Medium">
         <div class="consent-required-wrap d-inline-flex align-items-center gap-2 {{ $isLocked ? 'disabled' : '' }}">
             <span class="consent-check-box {{ $isRequired ? 'checked' : '' }}">
                 @if($isRequired)<i class="fa-solid fa-check"></i>@endif
             </span>
-            <span>Obbligatorio</span>
+            <span class="required-consent">Obbligatorio</span>
             <input type="hidden" class="consent-required-input" name="is_required" value="{{ $isRequired ? '1' : '0' }}">
         </div>
         <div class="d-flex align-items-center gap-3">
