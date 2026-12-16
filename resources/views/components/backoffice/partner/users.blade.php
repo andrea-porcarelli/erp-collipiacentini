@@ -32,7 +32,7 @@
                     <x-select name="is_active" required :options="[['id' => 1, 'label' => 'Abilitato'],['id' => 0, 'label' => 'Disabilitato']]" leading="fa-lock-open" leading_style="regular" :model="$user" />
                 </div>
                 <div class="col-12 col-sm-1 d-flex gap-1 align-items-end justify-content-end pb-1">
-                    <x-button class="btn-user-delete" size="medium" emphasis="text-only" leading="fa-regular fa-trash icon" />
+                    <x-button class="btn-user-delete"  appearance="Neutral" emphasis="Medium" leading="fa-regular fa-trash icon" />
                 </div>
             </div>
         </div>
