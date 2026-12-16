@@ -31,7 +31,7 @@
         <x-input name="name" label="Nome consenso" placeholder="es. Marketing, Newsletter, ..." :value="$consentName" class="consent-name" />
     </div>
 
-    <div class="mt-spacing-xl">
+    <div class="mt-spacing-xl" data-mode="typoTitle-Small">
         <div class="consent-subtitle mb-spacing-l">Scadenza consenso</div>
         <div class="row g-2">
             <div class="col-12 col-sm-4">
@@ -73,7 +73,7 @@
         </div>
     </div>
 
-    <div class="mt-spacing-xl">
+    <div class="mt-spacing-xl" data-mode="typoTitle-Small">
         <div class="consent-subtitle mb-spacing-l">Testo</div>
         <div class="mb-2" style="max-width: 240px">
             <div class="text-field" data-mode="textfieldSize-Medium textfieldAppearance-Resting">
