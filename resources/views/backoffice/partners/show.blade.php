@@ -215,11 +215,11 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 20px;
-            height: 20px;
+            width: 14px;
+            height: 14px;
             border-radius: 4px;
             background: transparent;
-            border: 1.5px solid #d1d5db;
+            border: 1.5px solid #000;
             transition: background 0.15s, border-color 0.15s;
         }
         .consent-check-box.checked {
