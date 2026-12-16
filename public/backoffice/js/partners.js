@@ -272,8 +272,12 @@ const renderUserRow = (user) => {
     const email    = escapeHtml(user.email);
     const role     = user.role ?? 'partner-collaboratore';
     const isActive = user.is_active ?? 1;
+    const isOwner  = role === 'partner-admin';
+    const deleteBtn = isOwner
+        ? `<button type="button" data-mode="buttonSize-Medium buttonEmphasis-Medium  buttonAppearance-Disabled" class="bt-miticko btn-user-delete disabled" disabled><i class="fa-regular fa-trash-can icon"></i></button>`
+        : `<button type="button" data-mode="buttonSize-Medium buttonEmphasis-Medium  buttonAppearance-Neutral" class="bt-miticko btn-user-delete"><i class="fa-regular fa-trash-can icon"></i></button>`;
     return `
-    <div class="user-item py-1" data-id="${user.id}">
+    <div class="user-item py-1" data-id="${user.id}" data-is-owner="${isOwner ? '1' : '0'}">
         <div class="row g-2 align-items-center">
             <div class="col-12 col-sm-2">
                 <div class="text-field" data-mode="textfieldSize-Medium textfieldAppearance-Resting">
@@ -313,7 +317,7 @@ const renderUserRow = (user) => {
                 </div>
             </div>
             <div class="col-12 col-sm-1 d-flex gap-1 align-items-end justify-content-end pb-1">
-                <button type="button" data-mode="medium primary" class="bt-miticko btn-user-delete bt-m-text-only"><i class="fa-regular fa-trash icon"></i></button>
+                ${deleteBtn}
             </div>
         </div>
     </div>`;
@@ -435,6 +439,7 @@ const initUsers = () => {
     });
 
     $(document).on('click', '.btn-user-delete', function () {
+        if ($(this).is('[disabled], .disabled')) return;
         const $item = $(this).closest('.user-item');
         const id = $item.data('id');
         App.sweetConfirm('Vuoi eliminare questo account?', () => {

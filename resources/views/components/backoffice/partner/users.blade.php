@@ -14,7 +14,8 @@
     @endif
 
     @foreach($model->users as $user)
-        <div class="user-item py-1" data-id="{{ $user->id }}">
+        @php($isOwner = $user->hasRole('partner-admin'))
+        <div class="user-item py-1" data-id="{{ $user->id }}" data-is-owner="{{ $isOwner ? '1' : '0' }}">
             <div class="row g-2 align-items-center">
                 <div class="col-12 col-sm-2">
                     <x-input name="name" placeholder="es. Mario Rossi" :model="$user" />
@@ -32,7 +33,7 @@
                     <x-select name="is_active" required :options="[['id' => 1, 'label' => 'Abilitato'],['id' => 0, 'label' => 'Disabilitato']]" leading="fa-lock-open" leading_style="regular" :model="$user" />
                 </div>
                 <div class="col-12 col-sm-1 d-flex gap-1 align-items-end justify-content-end pb-1">
-                    <x-button class="btn-user-delete" status="Neutral" size="Medium" emphasis="Medium" leading="fa-regular fa-trash-can icon" />
+                    <x-button class="btn-user-delete" :status="$isOwner ? 'Disabled' : 'Neutral'" size="Medium" emphasis="Medium" leading="fa-regular fa-trash-can icon" :disabled="$isOwner" />
                 </div>
             </div>
         </div>

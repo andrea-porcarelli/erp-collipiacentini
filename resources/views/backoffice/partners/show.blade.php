@@ -351,5 +351,5 @@
             }, 250);
         });
     </script>
-    <script src="{{ asset('backoffice/js/partners.js') }}?v=2.0" type="module"></script>
+    <script src="{{ asset('backoffice/js/partners.js') }}?v=2.1" type="module"></script>
 @endsection
