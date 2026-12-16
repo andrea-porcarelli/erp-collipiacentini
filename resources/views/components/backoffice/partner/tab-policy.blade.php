@@ -45,14 +45,14 @@
             </div>
 
             @if($type === 'contatti')
-                <div class="row mt-spacing-l">
-                    <div class="col-12">
+                <div class="row">
+                    <div class="col-12 mt-spacing-l">
                         <x-input :model="$model" leading="fa-envelope" name="email_notify" label="Email" />
                     </div>
-                    <div class="col-12">
+                    <div class="col-12 mt-spacing-l">
                         <x-input :model="$model" leading="fa-phone" name="phone_number" label="Numero di telefono" />
                     </div>
-                    <div class="col-12">
+                    <div class="col-12 mt-spacing-l">
                         <x-input :model="$model" leading="fa-map-pin" name="structure_address" label="Indirizzo" />
                     </div>
                 </div>

@@ -162,7 +162,7 @@
     <x-card title="Gestione utenti" class="mt-4 position-relative">
         <x-backoffice.partner.users :model="$model" />
 
-        <x-button class="btn-user-add" status="Secondary" emphasis="Medium" size="Medium" label="Aggiungi account" leading="fa-plus" />
+        <x-button class="btn-user-add" status="Secondary" emphasis="Medium" size="Medium" label="Aggiungi utente" leading="fa-plus" />
         <div class="button-card-absolute">
             <x-button class="btn-save-users" label="Salva modifiche" leading="fa-save" status="Disabled" />
         </div>
