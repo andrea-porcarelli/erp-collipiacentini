@@ -2028,6 +2028,18 @@ table.order-detail-tickets tbody tr:last-child td {
     line-height: var(--line-height, 24px); /* 133.333% */
 }
 
+
+.consent-subtitle {
+    color: var(--text-secondary, #0D0D0D);
+
+    /* Title */
+    font-family: var(--typography-web-title-font, "DM Sans"), sans-serif;
+    font-size: var(--size, 18px);
+    font-style: normal;
+    font-weight: var(--weight, 700);
+    line-height: var(--line-height, 24px); /* 133.333% */
+}
+
 .feature-title {
     color: var(--text-main, #0D0D0D);
 
