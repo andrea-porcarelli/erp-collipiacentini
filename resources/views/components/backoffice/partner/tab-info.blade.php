@@ -76,7 +76,6 @@
                 <x-button class="btn-logo-upload" label="Carica logo" leading="fa-arrow-up-from-bracket" emphasis="Medium" size="Medium" status="Secondary" />
                 <x-button class="btn-logo-delete" label="Rimuovi logo" leading="fa-trash-can " emphasis="Low" status="Neutral" size="Medium" :style="$model->logo ? '' : 'display:none'" />
             </div>
-            <p class="text-secondary small mb-0">Formato consigliato orizzontale. Altezza massima di visualizzazione: 80px. Max 2MB.</p>
         </div>
 
         <div class="button-card-absolute">
@@ -109,7 +108,7 @@
                             style="margin-top: 26px;" />
                     </div>
                 </div>
-                <div class="col-12">
+                <div class="col-12 mt-spacing-xl">
                     <div class="d-flex align-items-start gap-3">
                         <div class="flex-grow-1">
                             <x-input name="hero_subtitle"
@@ -129,7 +128,7 @@
                             style="margin-top: 26px;" />
                     </div>
                 </div>
-                <div class="col-12">
+                <div class="col-12 mt-spacing-xl">
                     <div class="d-flex align-items-start gap-3">
                         <div class="flex-grow-1">
                             <x-textarea
@@ -278,7 +277,7 @@
                     </div>
                 </div>
                 @if($model->token)
-                    <x-supporting-text icon="fa-regular fa-circle-info" message="Il partner la copia nel plugin WordPress. Generare una nuova chiave invaliderà quella attuale." />
+                    <x-supporting-text icon="fa-regular fa-circle-info" message="Inserirla nelle impostazioni del plugin WordPress. Generare una nuova chiave invaliderà quella attuale." />
                 @else
                     <x-supporting-text icon="fa-regular fa-circle-info" message="Nessuna chiave generata. Clicca il pulsante per crearne una." />
                 @endif
@@ -293,13 +292,13 @@
                     </div>
                 </div>
                 @if($model->wordpress_webhook_secret)
-                    <x-supporting-text icon="fa-regular fa-circle-info" message="Usata per firmare le notifiche inviate al sito WordPress. Il partner la copia nel plugin." />
+                    <x-supporting-text icon="fa-regular fa-circle-info" message="Inserirla nelle impostazioni del plugin WordPress. Generare una nuova chiave invaliderà quella attuale." />
                 @else
                     <x-supporting-text icon="fa-regular fa-circle-info" message="Nessuna chiave generata. Clicca il pulsante per crearne una." />
                 @endif
 
                 <div class="mt-4">
-                    <x-input :model="$model" name="wordpress_endpoint" label="URL sito WordPress" placeholder="https://www.sitodelpartner.it" message="Dominio del sito WordPress su cui è installato il plugin. Usato come destinazione dei webhook di sincronizzazione." icon="fa-regular fa-circle-info" />
+                    <x-input :model="$model" name="wordpress_endpoint" label="URL sito WordPress" placeholder="https://www.sitodelpartner.it" message="Dominio del sito WordPress su cui è installato il plugin." icon="fa-regular fa-circle-info" />
                 </div>
 
                 <hr class="my-4">
