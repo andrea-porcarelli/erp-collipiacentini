@@ -27,11 +27,11 @@
         <span class="badge bg-secondary consent-disabled-badge" style="display: {{ $isActive ? 'none' : 'inline-block' }}">Disabilitato</span>
     </div>
 
-    <div class="mb-3">
+    <div class="mt-spacing-xl">
         <x-input name="name" label="Nome consenso" placeholder="es. Marketing, Newsletter, ..." :value="$consentName" class="consent-name" />
     </div>
 
-    <div class="mb-3">
+    <div class="mt-spacing-xl">
         <div class="small text-secondary mb-1">Scadenza consenso</div>
         <div class="row g-2">
             <div class="col-12 col-sm-4">
@@ -73,7 +73,7 @@
         </div>
     </div>
 
-    <div class="mb-2">
+    <div class="mt-spacing-xl">
         <div class="small text-secondary mb-1">Testo</div>
         <div class="mb-2" style="max-width: 240px">
             <div class="text-field" data-mode="textfieldSize-Medium textfieldAppearance-Resting">

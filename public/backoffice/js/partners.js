@@ -197,8 +197,8 @@ const escapeHtml = (text) =>
         .replace(/'/g, '&#039;');
 
 const roleOptions = [
-    { value: 'partner', label: 'Collaboratore' },
-    { value: 'admin',   label: 'Proprietario' },
+    { value: 'partner-collaboratore', label: 'Collaboratore' },
+    { value: 'partner-admin',         label: 'Proprietario' },
 ];
 
 const renderRoleSelect = (selected) => {
@@ -268,12 +268,20 @@ const showFormErrors = ($container, errors) => {
 };
 
 const renderUserRow = (user) => {
+    const name     = escapeHtml(user.name ?? '');
     const email    = escapeHtml(user.email);
-    const role     = user.role ?? 'partner';
+    const role     = user.role ?? 'partner-collaboratore';
     const isActive = user.is_active ?? 1;
     return `
     <div class="user-item py-1" data-id="${user.id}">
         <div class="row g-2 align-items-center">
+            <div class="col-12 col-sm-2">
+                <div class="text-field" data-mode="textfieldSize-Medium textfieldAppearance-Resting">
+                    <div class="text-field-container">
+                        <input class="input-miticko" name="name" type="text" value="${name}" placeholder="es. Mario Rossi">
+                    </div>
+                </div>
+            </div>
             <div class="col-12 col-sm-3">
                 <div class="text-field" data-mode="textfieldSize-Medium textfieldAppearance-Resting">
                     <div class="text-field-container">
@@ -282,10 +290,10 @@ const renderUserRow = (user) => {
                     </div>
                 </div>
             </div>
-            <div class="col-12 col-sm-3">
+            <div class="col-12 col-sm-2">
                 <div class="text-field" data-mode="textfieldSize-Medium textfieldAppearance-Resting">
                     <div class="text-field-container">
-                        <input class="input-miticko" name="password" type="password" placeholder="Inserisci nuova password">
+                        <input class="input-miticko" name="password" type="password" placeholder="Nuova password">
                         <i class="fa-regular fa-lock icon"></i>
                     </div>
                 </div>
@@ -297,7 +305,7 @@ const renderUserRow = (user) => {
                     </div>
                 </div>
             </div>
-            <div class="col-12 col-sm-3">
+            <div class="col-12 col-sm-2">
                 <div class="text-field" data-mode="textfieldSize-Medium textfieldAppearance-Resting">
                     <div class="text-field-container">
                         ${renderStatusSelect(isActive)}
@@ -320,9 +328,22 @@ const updateSaveUsersButton = () => {
     }
 };
 
-const addUser = () => {
-    const $form = $('#form-user-new');
+const openUserModal = () => {
+    const $modal = $('#modal-user-new');
+    const $form  = $modal.find('#form-user-new');
+    $form[0].reset();
+    $form.find('select[name="is_active"]').val(1);
+    $form.find('.text-field-container.is-invalid').removeClass('is-invalid');
+    $form.find('.supporting-text.danger-dynamic').remove();
+    $form.find('.supporting-text.danger').removeClass('danger').html('');
+    $modal.modal('show');
+};
+
+const submitUserModal = ($btn) => {
+    const $modal = $('#modal-user-new');
+    const $form  = $modal.find('#form-user-new');
     const data = {
+        name:      $form.find('input[name="name"]').val(),
         email:     $form.find('input[name="email"]').val(),
         password:  $form.find('input[name="password"]').val(),
         role:      $form.find('select[name="role"]').val(),
@@ -334,11 +355,13 @@ const addUser = () => {
         return;
     }
 
+    setLoading($btn, true);
+
     App.ajax({ path: `/partners/${window.PARTNER_ID}/users`, method: 'post', data })
         .then((user) => {
             $('#users-empty').remove();
             $('#users-list').append(renderUserRow(user));
-            $form[0].reset();
+            $modal.modal('hide');
             toastr.success('Account aggiunto con successo');
         })
         .catch((err) => {
@@ -351,7 +374,8 @@ const addUser = () => {
             } else {
                 toastr.error('Errore durante la creazione dell\'account');
             }
-        });
+        })
+        .finally(() => setLoading($btn, false));
 };
 
 const initUsers = () => {
@@ -373,6 +397,7 @@ const initUsers = () => {
             const $item = $(this);
             const id = $item.data('id');
             const data = {
+                name:      $item.find('input[name="name"]').val(),
                 email:     $item.find('input[name="email"]').val(),
                 role:      $item.find('select[name="role"]').val(),
                 is_active: $item.find('select[name="is_active"]').val(),
@@ -425,7 +450,19 @@ const initUsers = () => {
         }, null, 'Elimina account');
     });
 
-    $(document).on('click', '.btn-user-add', addUser);
+    $(document).on('click', '.btn-user-add', openUserModal);
+
+    $(document).on('click', '#modal-user-new .btn-success', function () {
+        submitUserModal($(this));
+    });
+
+    // Enter nell'input della modale → submit
+    $(document).on('keydown', '#form-user-new input', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            submitUserModal($('#modal-user-new .btn-success'));
+        }
+    });
 };
 
 // ---------------------------------------------------------------------------
