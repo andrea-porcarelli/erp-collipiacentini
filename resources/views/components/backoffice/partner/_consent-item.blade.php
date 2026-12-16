@@ -32,7 +32,7 @@
     </div>
 
     <div class="mt-spacing-xl">
-        <div class="small text-secondary mb-1">Scadenza consenso</div>
+        <div class="small text-secondary mb-1 consent-title">Scadenza consenso</div>
         <div class="row g-2">
             <div class="col-12 col-sm-4">
                 <div class="text-field" data-mode="textfieldSize-Medium textfieldAppearance-Resting">
@@ -74,7 +74,7 @@
     </div>
 
     <div class="mt-spacing-xl">
-        <div class="small text-secondary mb-1">Testo</div>
+        <div class="small text-secondary mb-1 consent-title">Testo</div>
         <div class="mb-2" style="max-width: 240px">
             <div class="text-field" data-mode="textfieldSize-Medium textfieldAppearance-Resting">
                 <label>Lingua (traduzioni)</label>
