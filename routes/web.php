@@ -25,6 +25,7 @@ use App\Http\Controllers\Backoffice\ProductSpecialScheduleController;
 use App\Http\Controllers\Backoffice\SettingsController;
 use App\Http\Controllers\Backoffice\StatisticsController;
 use App\Http\Controllers\Backoffice\TicketScannerController;
+use App\Http\Controllers\Backoffice\TwoFactorController;
 use App\Http\Controllers\Backoffice\UserController;
 use App\Http\Controllers\Frontend\BookingController;
 use App\Http\Controllers\Frontend\PaymentController;
@@ -91,6 +92,11 @@ Route::domain($adminDomain)
         Route::get('/login', [LoginController::class, 'index'])->name('login');
         Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1');
 
+        // Challenge 2FA: raggiungibile senza auth (user non ancora loggato),
+        // mantiene l'id in sessione fino a verifica codice.
+        Route::get('/two-factor-challenge', [TwoFactorController::class, 'challengeView'])->name('two-factor.challenge');
+        Route::post('/two-factor-challenge', [TwoFactorController::class, 'challenge'])->middleware('throttle:10,1');
+
         // Pagina di test del widget stand-alone (debug). In produzione il widget è iniettato
         // dal plugin WordPress via <script src="widget.js"> + <div data-miticko-widget>.
         Route::get('/widget/booking/{productCode}', function (string $productCode) {
@@ -100,12 +106,21 @@ Route::domain($adminDomain)
             return view('widget.booking', ['product' => $product]);
         })->name('widget.booking');
 
-        Route::group(['middleware' => ['auth', 'force.password_change']], function () {
+        Route::group(['middleware' => ['auth', 'force.password_change', 'require.2fa']], function () {
             Route::impersonate();
             Route::get('/index', [DashboardController::class, 'index'])->name('dashboard');
             Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
             Route::get('/change-password', [LoginController::class, 'change_password'])->name('change-password');
             Route::post('/reset-password', [LoginController::class, 'reset_password'])->name('reset-password');
+
+            // Enrollment e gestione 2FA dell'utente corrente
+            Route::get('/two-factor/setup', [TwoFactorController::class, 'setup'])->name('two-factor.setup');
+            Route::post('/two-factor/enable', [TwoFactorController::class, 'enable'])->name('two-factor.enable');
+            Route::get('/two-factor/recovery-codes', [TwoFactorController::class, 'recoveryCodes'])->name('two-factor.recovery-codes');
+            Route::post('/two-factor/disable', [TwoFactorController::class, 'disable'])->name('two-factor.disable');
+
+            // Reset 2FA di un altro utente (solo miticko-admin)
+            Route::post('/users/{user}/two-factor/reset', [TwoFactorController::class, 'adminReset'])->name('users.two-factor.reset');
 
             // Impostazioni partner (utente con ruolo "partner"): rende la show del proprio partner.
             Route::get('/settings', [PartnerController::class, 'settings'])->name('settings');

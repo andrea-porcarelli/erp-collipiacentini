@@ -7,6 +7,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "bacon/bacon-qr-code": "^3.1",
         "barryvdh/laravel-dompdf": "^3.1",
         "chillerlan/php-qrcode": "^6.0",
         "fatturaelettronicaphp/fattura-elettronica": "^2.8",
@@ -16,6 +17,7 @@
         "livewire/livewire": "^3.6",
         "mews/purifier": "^3.4",
         "phpoffice/phpspreadsheet": "^5.9",
+        "pragmarx/google2fa-laravel": "^3.0",
         "spatie/laravel-activitylog": "^4.10",
         "spatie/laravel-permission": "^6.25",
         "stripe/stripe-php": "^23.1",

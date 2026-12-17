@@ -37,7 +37,21 @@ class LoginController extends Controller
             if (! Auth::validate($credentials)) {
                 return response()->json(['message' => 'I dati inseriti sono errati'], 422);
             }
+            /** @var User $user */
             $user = Auth::getProvider()->retrieveByCredentials($credentials);
+
+            // Se l'utente ha 2FA attiva, non lo loggo direttamente: salvo l'id
+            // in sessione e lo mando alla challenge. L'autenticazione vera
+            // avviene solo dopo verifica codice TOTP (vedi TwoFactorController::challenge).
+            if ($user->hasTwoFactorEnabled()) {
+                Session::put('two_factor:login.id', $user->id);
+
+                return response()->json([
+                    'response' => 'ok',
+                    'url' => route('two-factor.challenge'),
+                ]);
+            }
+
             Auth::login($user);
 
             return response()->json(['response' => 'ok', 'url' => redirect()->getIntendedUrl() ?? '/index']);
