@@ -22,12 +22,27 @@ class OrderInvoiceController extends Controller
     ) {}
 
     /**
+     * Gate su ogni operazione di fatturazione sull'ordine: un partner-user può
+     * operare solo sui propri ordini. I dati fiscali (anagrafica, XML FatturaPA,
+     * log) sono sensibili e devono essere isolati per tenant.
+     */
+    private function authorizeOrderAccess(Order $order): void
+    {
+        $user = Auth::user();
+        abort_unless($user?->can('invoices.view'), 403);
+        if ($user->isPartnerUser() && (int) $order->partner_id !== (int) $user->partner_id) {
+            abort(403);
+        }
+    }
+
+    /**
      * Restituisce l'anteprima calcolata delle due fatture (partner + cliente).
      * L'admin può passare `flags[partner|customer][...]` per vedere il ricalcolo in tempo reale.
      */
     public function preview(Request $request, Order $order): JsonResponse
     {
         try {
+            $this->authorizeOrderAccess($order);
             $overridePartner = $this->extractFlags($request, Invoice::RECIPIENT_PARTNER);
             $overrideCustomer = $this->extractFlags($request, Invoice::RECIPIENT_CUSTOMER);
 
@@ -181,6 +196,7 @@ class OrderInvoiceController extends Controller
     public function store(Request $request, Order $order): JsonResponse
     {
         try {
+            $this->authorizeOrderAccess($order);
             $request->validate([
                 'recipients' => ['required', 'array', 'min:1'],
                 'recipients.*' => ['in:partner,customer'],
@@ -271,6 +287,7 @@ class OrderInvoiceController extends Controller
     public function resend(Order $order, Invoice $invoice): JsonResponse
     {
         try {
+            $this->authorizeOrderAccess($order);
             abort_unless($invoice->order_id === $order->id, 404);
 
             // Fatture già accettate/inviate su FIC non vanno ritoccate: evita doppio invio.
@@ -301,6 +318,7 @@ class OrderInvoiceController extends Controller
      */
     public function downloadXml(Order $order, Invoice $invoice, FatturaPaBuilder $builder): Response
     {
+        $this->authorizeOrderAccess($order);
         abort_unless($invoice->order_id === $order->id, 404);
 
         $xml = $builder->build($invoice);
@@ -320,6 +338,7 @@ class OrderInvoiceController extends Controller
     public function logs(Order $order): JsonResponse
     {
         try {
+            $this->authorizeOrderAccess($order);
             $order->loadMissing(['invoices.logs.user', 'invoices.emittedBy']);
 
             $invoices = $order->invoices->map(function (Invoice $invoice) {
