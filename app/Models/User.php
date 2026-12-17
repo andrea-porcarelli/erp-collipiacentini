@@ -27,6 +27,7 @@ class User extends Authenticatable
         'password',
         'partner_id',
         'is_active',
+        'must_change_password',
     ];
 
     /**
@@ -53,6 +54,7 @@ class User extends Authenticatable
             'privacy_accepted' => 'boolean',
             'newsletter' => 'boolean',
             'is_active' => 'boolean',
+            'must_change_password' => 'boolean',
         ];
     }
 

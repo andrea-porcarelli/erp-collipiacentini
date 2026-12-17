@@ -100,10 +100,12 @@ Route::domain($adminDomain)
             return view('widget.booking', ['product' => $product]);
         })->name('widget.booking');
 
-        Route::group(['middleware' => ['auth']], function () {
+        Route::group(['middleware' => ['auth', 'force.password_change']], function () {
             Route::impersonate();
             Route::get('/index', [DashboardController::class, 'index'])->name('dashboard');
             Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+            Route::get('/change-password', [LoginController::class, 'change_password'])->name('change-password');
+            Route::post('/reset-password', [LoginController::class, 'reset_password'])->name('reset-password');
 
             // Impostazioni partner (utente con ruolo "partner"): rende la show del proprio partner.
             Route::get('/settings', [PartnerController::class, 'settings'])->name('settings');

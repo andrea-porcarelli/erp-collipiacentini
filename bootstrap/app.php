@@ -3,6 +3,7 @@
 use App\Http\Middleware\ApiToken;
 use App\Http\Middleware\CaptureAttribution;
 use App\Http\Middleware\CartExists;
+use App\Http\Middleware\ForcePasswordChange;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\Token;
 use App\Http\Middleware\WidgetCors;
@@ -45,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
+            'force.password_change' => ForcePasswordChange::class,
         ]);
 
         // Escludi webhook Stripe + endpoint API stateless (autenticati via

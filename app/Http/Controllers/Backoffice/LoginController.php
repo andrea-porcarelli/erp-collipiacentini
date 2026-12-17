@@ -6,7 +6,7 @@ use App\Http\Controllers\Backoffice\Requests\ChangePasswordRequest;
 use App\Http\Controllers\Backoffice\Requests\LoginRequest;
 use App\Http\Controllers\Controller;
 use App\Interfaces\UserInterface;
-use Carbon\Carbon;
+use App\Models\User;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -14,7 +14,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Support\MessageBag;
 use Illuminate\View\View;
 
 class LoginController extends Controller
@@ -63,22 +62,22 @@ class LoginController extends Controller
 
     public function change_password(): View
     {
-        return view('change-password');
+        return view('backoffice.change-password');
     }
 
-    public function reset_password(ChangePasswordRequest $request, MessageBag $messageBag): JsonResponse
+    public function reset_password(ChangePasswordRequest $request): JsonResponse
     {
-        $old = Auth::user()->password;
-        $new = Hash::make($request->password);
-        if (Hash::check($request->password, $old)) {
-            $messageBag->add('error', 'La nuova password non puà essere uguale alla vecchia!');
+        /** @var User $user */
+        $user = Auth::user();
 
-            return response()->json($messageBag, 422);
-        }
-        Auth::user()->update(['password' => $new, 'change_password_at' => Carbon::now()->format('Y-m-d H:i:s')]);
-        $url_intended = session()->get('url-intended');
-        session()->remove('url-intended');
+        $user->update([
+            'password' => Hash::make($request->input('password')),
+            'must_change_password' => false,
+        ]);
 
-        return response()->json(['response' => 'ok', 'url' => $url_intended ?? route('dashboard')]);
+        return response()->json([
+            'response' => 'ok',
+            'url' => session()->pull('url.intended') ?? route('dashboard'),
+        ]);
     }
 }

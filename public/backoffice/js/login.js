@@ -39,14 +39,14 @@ const logout = () => {
     })
 }
 const resetPassword = () => {
-    const serialized = App.serialize('.reset-password');
+    const serialized = App.serialize('.form-change-password');
     App.ajax({path: `/reset-password`, method: 'post', data: serialized.data}).then(response => {
         App.sweet('La password è stata aggiornata con successo', 'Perfetto!', 'success', () => {
             location.href = response.url;
         })
 
     }).catch(errors => {
-        App.sweet(errors.responseJSON.message)
+        App.renderErrors(errors, $('.form-change-password'))
     })
 }
 
