@@ -34,15 +34,16 @@ class LoginController extends Controller
     public function login(LoginRequest $request): JsonResponse
     {
         try {
-            if (! Auth::validate($request->all())) {
+            $credentials = $request->only(['email', 'password']);
+            if (! Auth::validate($credentials)) {
                 return response()->json(['message' => 'I dati inseriti sono errati'], 422);
             }
-            $user = Auth::getProvider()->retrieveByCredentials($request->all());
+            $user = Auth::getProvider()->retrieveByCredentials($credentials);
             Auth::login($user);
 
             return response()->json(['response' => 'ok', 'url' => redirect()->getIntendedUrl() ?? '/index']);
         } catch (Exception $e) {
-            $this->exception($e);
+            return $this->exception($e, $request);
         }
     }
 
