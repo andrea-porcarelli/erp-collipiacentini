@@ -72,12 +72,12 @@
     @if($maxlength && !isset($message))
         <x-supporting-text extra_class="char-count" :message="$remaining . ' / ' . $maxlength . ' caratteri rimanenti'"/>
     @endif
-    @if($message && !isset($maxlength))
+    @if($message !== null && !isset($maxlength))
         <x-supporting-text :message="$message" :icon="$icon"/>
-    @endisset
+    @endif
     @if($message && $maxlength)
         <div class="d-flex">
             <x-supporting-text extra_class="char-count" :message="$remaining . ' / ' . $maxlength . ' caratteri rimanenti '"/>&nbsp;<x-supporting-text :message="$message" :icon="$icon"/>
         </div>
-    @endisset
+    @endif
 </div>
