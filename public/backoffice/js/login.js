@@ -39,14 +39,23 @@ const logout = () => {
     })
 }
 const resetPassword = () => {
-    const serialized = App.serialize('.form-change-password');
-    App.ajax({path: `/reset-password`, method: 'post', data: serialized.data}).then(response => {
+    // Leggo i campi direttamente dal DOM: App.serialize via jQuery.serializeArray()
+    // perde i valori compilati da autofill del browser se l'utente non ha mai digitato
+    // nel campo (nessun input event → value proprietà DOM resta vuota). Con jQuery
+    // .val() si legge comunque il valore corrente.
+    const $form = $('.form-change-password');
+    const data = {
+        current_password: $form.find('[name="current_password"]').val() || '',
+        password: $form.find('[name="password"]').val() || '',
+        password_confirmation: $form.find('[name="password_confirmation"]').val() || '',
+    };
+    App.ajax({path: `/reset-password`, method: 'post', data}).then(response => {
         App.sweet('La password è stata aggiornata con successo', 'Perfetto!', 'success', () => {
             location.href = response.url;
         })
 
     }).catch(errors => {
-        App.renderErrors(errors, $('.form-change-password'))
+        App.renderErrors(errors, $form)
     })
 }
 
