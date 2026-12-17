@@ -119,6 +119,30 @@ const saveForm = (formId, btn) => {
     });
 };
 
+const resetTwoFactor = (btn) => {
+    App.sweetConfirm(
+        'L\'utente dovrà rifare l\'enrollment 2FA al prossimo login. Confermi il reset?',
+        () => {
+            setLoading(btn, true);
+            App.ajax({
+                path: `/users/${window.USER_ID}/two-factor/reset`,
+                method: 'post',
+                data: {},
+            }).then(() => {
+                toastr.success('2FA resettata. L\'utente dovrà rifare l\'enrollment.');
+                setLoading(btn, false);
+                // Ricarica la pagina per aggiornare lo stato mostrato nel card
+                setTimeout(() => location.reload(), 800);
+            }).catch((errors) => {
+                setLoading(btn, false);
+                toastr.error(errors.responseJSON?.message ?? 'Errore durante il reset.');
+            });
+        },
+        null,
+        'Reset verifica in due passaggi',
+    );
+};
+
 const init = () => {
     $(document).on('input change', 'form :input:not([disabled])', function () {
         $(this).closest('.card-miticko').find('.btn-save-card').attr('data-mode', 'buttonSize-Medium buttonEmphasis-High buttonAppearance-Primary');
@@ -129,6 +153,11 @@ const init = () => {
         const form = card.find('form');
         if (!form.length) return;
         saveForm(form.attr('id'), $(this));
+    });
+
+    $(document).on('click', '.btn-reset-2fa', function (e) {
+        e.preventDefault();
+        resetTwoFactor($(this));
     });
 };
 

@@ -4,6 +4,12 @@
     $currentUser     = Auth::user();
     $canEditAdvanced = $currentUser->can('users.manage');
     $isGod = $currentUser->isMiticko();
+    // Reset 2FA: lo mostriamo solo nella scheda di un miticko-admin e solo se
+    // chi guarda è anch'esso miticko-admin. L'endpoint lato server è comunque
+    // ristretto allo stesso ruolo.
+    $canResetTwoFactor = $currentUser->hasRole('miticko-admin')
+        && $model->hasRole('miticko-admin')
+        && $model->id !== $currentUser->id;
 @endphp
 
 @section('main-content')
@@ -69,6 +75,36 @@
                         </form>
                         <div class="button-card-absolute">
                             <x-button class="btn-save-card" label="Salva modifiche" leading="fa-save" status="Disabled" />
+                        </div>
+                    </x-card>
+                @endif
+
+                @if($canResetTwoFactor)
+                    <x-card title="Verifica in due passaggi" sub_title="Reset della 2FA quando l'utente ha perso il dispositivo authenticator" class="mt-4 position-relative">
+                        <div class="row align-items-center">
+                            <div class="col-12 col-sm-8">
+                                @if($model->hasTwoFactorEnabled())
+                                    <p class="mb-0">
+                                        <i class="fa-regular fa-shield-check text-success me-2"></i>
+                                        2FA <strong>attiva</strong> dal {{ $model->two_factor_confirmed_at?->format('d/m/Y H:i') }}.
+                                    </p>
+                                    <p class="text-small text-secondary mb-0 mt-spacing-xs">
+                                        Resettando azzeri secret e codici di recupero: al prossimo login l'utente dovrà rifare l'enrollment con un nuovo dispositivo.
+                                    </p>
+                                @else
+                                    <p class="mb-0">
+                                        <i class="fa-regular fa-shield-exclamation text-warning me-2"></i>
+                                        2FA <strong>non ancora attivata</strong>. L'utente dovrà completare l'enrollment al prossimo login.
+                                    </p>
+                                @endif
+                            </div>
+                            <div class="col-12 col-sm-4 text-end">
+                                @if($model->hasTwoFactorEnabled())
+                                    <x-button class="btn-reset-2fa" label="Reset 2FA" leading="fa-key" emphasis="MediumLow" />
+                                @else
+                                    <x-button class="" label="Niente da resettare" leading="fa-key" status="Disabled" emphasis="MediumLow" />
+                                @endif
+                            </div>
                         </div>
                     </x-card>
                 @endif
