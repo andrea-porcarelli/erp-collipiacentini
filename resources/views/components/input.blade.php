@@ -64,6 +64,8 @@
         />
         @isset($trailing)
             <i class="fa-{{ $trailing_style }} {{ $trailing }} icon"></i>
+        @elseif($type === 'password')
+            <i class="fa-regular fa-eye icon password-toggle" style="cursor: pointer;" data-password-toggle title="Mostra/nascondi password"></i>
         @endisset
         @isset($extra)
             <i class="extra">{{ $extra }}</i>
@@ -81,3 +83,18 @@
         </div>
     @endif
 </div>
+@once
+    <script>
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-password-toggle]');
+            if (!btn) return;
+            e.preventDefault();
+            const input = btn.closest('.text-field-container')?.querySelector('input');
+            if (!input) return;
+            const wasPassword = input.type === 'password';
+            input.type = wasPassword ? 'text' : 'password';
+            btn.classList.toggle('fa-eye', !wasPassword);
+            btn.classList.toggle('fa-eye-slash', wasPassword);
+        });
+    </script>
+@endonce
