@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "48115ed153b3f7cea87471ffbb6bfdc7",
+    "content-hash": "4734d83adb24ee791ffcb6b6edc5b751",
     "packages": [
         {
             "name": "alcohol/iso4217",
@@ -71,57 +71,6 @@
                 }
             ],
             "time": "2026-11-02T15:26:35+00:00"
-        },
-        {
-            "name": "andreaporcarelli/laravel-system-tools",
-            "version": "dev-main",
-            "source": {
-                "type": "git",
-                "url": "git@github.com:andrea-porcarelli/laravel-system-tools.git",
-                "reference": "6e23d65f4bfcb05eeb098fd6aca5ec697601196c"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/andrea-porcarelli/laravel-system-tools/zipball/6e23d65f4bfcb05eeb098fd6aca5ec697601196c",
-                "reference": "6e23d65f4bfcb05eeb098fd6aca5ec697601196c",
-                "shasum": ""
-            },
-            "require": {
-                "illuminate/http": "^10.0|^11.0|^12.0|^13.0",
-                "illuminate/routing": "^10.0|^11.0|^12.0|^13.0",
-                "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
-                "illuminate/view": "^10.0|^11.0|^12.0|^13.0",
-                "php": "^8.1",
-                "symfony/process": "^6.0|^7.0|^8.0"
-            },
-            "suggest": {
-                "filament/filament": "Richiesto per il driver 'filament' (pannello integrato in un Panel Filament 3.x)."
-            },
-            "default-branch": true,
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "AndreaPorcarelli\\LaravelSystemTools\\SystemToolsServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "AndreaPorcarelli\\LaravelSystemTools\\": "src/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Andrea Porcarelli",
-                    "email": "direzione@termesardegna.it"
-                }
-            ],
-            "description": "Pannello backoffice per operazioni di deploy/manutenzione (git pull, artisan migrate, clear cache) con allowlist stretta e audit log.",
-            "time": "2026-11-28T16:42:06+00:00"
         },
         {
             "name": "barryvdh/laravel-dompdf",
@@ -1310,16 +1259,16 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "7.19.0",
+            "version": "7.19.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "03a172fa651c5c99bddd36c9c75e9fc0bcd75324"
+                "reference": "b63861354193ae6b39c8fba17338076742d3d38e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/03a172fa651c5c99bddd36c9c75e9fc0bcd75324",
-                "reference": "03a172fa651c5c99bddd36c9c75e9fc0bcd75324",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/b63861354193ae6b39c8fba17338076742d3d38e",
+                "reference": "b63861354193ae6b39c8fba17338076742d3d38e",
                 "shasum": ""
             },
             "require": {
@@ -1418,7 +1367,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/7.19.0"
+                "source": "https://github.com/guzzle/guzzle/tree/7.19.1"
             },
             "funding": [
                 {
@@ -1434,7 +1383,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T23:25:19+00:00"
+            "time": "2026-12-17T00:46:39+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -10236,9 +10185,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "andreaporcarelli/laravel-system-tools": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

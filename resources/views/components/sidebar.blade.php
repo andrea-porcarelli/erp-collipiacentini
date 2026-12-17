@@ -31,7 +31,6 @@
         @endcan
         @if(Auth::user()->can('settings.manage'))
             <x-navigation-item label="Impostazioni" icon="fa fa-gear" route="admin.settings" :is_active="$active === 'admin-settings'" />
-            <x-navigation-item label="Strumenti di sistema" icon="fa fa-gears" route="system.tools" :is_active="$active === 'system-tools'" />
         @elseif(Auth::user()->isPartnerUser() && Auth::user()->partner_id)
             <x-navigation-item label="Impostazioni" icon="fa fa-gear" route="settings" :is_active="$active === 'settings'" />
         @endif
