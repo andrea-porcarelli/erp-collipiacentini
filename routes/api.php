@@ -5,16 +5,19 @@ use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\PublicProductController;
 use App\Http\Controllers\Api\V1\SyncController;
+use App\Http\Controllers\Api\V1\WidgetAuthController;
 use Illuminate\Support\Facades\Route;
 
 // Route pubbliche per il widget embeddabile (letture + rilascio token).
 // CORS aperto: il widget è caricato da siti WordPress dei partner.
 Route::prefix('v1/public')->middleware('widget.cors')->group(function () {
-    Route::get('/products/{id}', [\App\Http\Controllers\Api\V1\PublicProductController::class, 'show']);
+    Route::get('/products/{id}', [PublicProductController::class, 'show']);
     Route::get('/products/{id}/availability', [AvailabilityController::class, 'index']);
     Route::post('/products/{id}/availability/check', [AvailabilityController::class, 'check']);
-    Route::post('/widget/token', [\App\Http\Controllers\Api\V1\WidgetAuthController::class, 'issueToken']);
+    Route::post('/widget/token', [WidgetAuthController::class, 'issueToken'])
+        ->middleware('throttle:30,1');
 });
 
 // Route widget autenticate con token short-lived.

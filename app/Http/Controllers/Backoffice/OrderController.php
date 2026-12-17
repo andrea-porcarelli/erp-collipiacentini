@@ -16,6 +16,7 @@ use App\Mail\OrderConfirmationMail;
 use App\Models\Order;
 use App\Models\OrderConsent;
 use App\Models\Partner;
+use App\Models\PartnerConsent;
 use App\Models\Product;
 use App\Services\OrderExportService;
 use App\Services\OrderLogger;
@@ -30,6 +31,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -144,7 +146,7 @@ class OrderController extends Controller
 
             $partnerId = $partnerIds->first();
             $partnerConsents = $partnerId
-                ? \App\Models\PartnerConsent::where('partner_id', $partnerId)
+                ? PartnerConsent::where('partner_id', $partnerId)
                     ->current()
                     ->where('is_active', true)
                     ->orderBy('position')
@@ -217,7 +219,7 @@ class OrderController extends Controller
             ->map(function ($oc) {
                 $pc = $oc->partnerConsent;
                 $raw = trim(strip_tags($pc->contentField('content', 'it') ?? ''));
-                $label = \Illuminate\Support\Str::limit($raw, 80, '…') ?: '—';
+                $label = Str::limit($raw, 80, '…') ?: '—';
 
                 return [
                     'label' => $label,
@@ -693,6 +695,13 @@ class OrderController extends Controller
             // Autocomplete "cliente" ricostruito dagli ordini esistenti: aggreghiamo
             // per email e restituiamo l'ultima anagrafica registrata per quell'email.
             $user = Auth::user();
+
+            // Un partner-user può chiedere clienti solo del proprio partner_id.
+            // Se passa un $partnerId diverso dal suo → ignora (forza il suo).
+            if ($user->isPartnerUser()) {
+                $partnerId = (int) $user->partner_id;
+            }
+
             $query = Order::query()
                 ->whereNotNull('email')
                 ->where(function ($qq) use ($q) {
@@ -704,8 +713,6 @@ class OrderController extends Controller
 
             if ($partnerId) {
                 $query->where('partner_id', $partnerId);
-            } elseif ($user->isPartnerUser()) {
-                $query->where('partner_id', $user->partner_id);
             }
 
             // Prendiamo l'ordine più recente per ciascuna email (ORDER BY id DESC + PHP dedup).

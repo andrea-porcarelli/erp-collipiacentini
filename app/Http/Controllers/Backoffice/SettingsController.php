@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Backoffice;
 
 use App\Http\Controllers\Controller;
+use App\Models\ProductVariantPrice;
 use App\Models\VatRate;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Http\JsonResponse;
@@ -27,7 +28,7 @@ class SettingsController extends Controller
         $this->ensureGod();
 
         $vatRates = VatRate::orderBy('sort_order')->get();
-        $inUseIds = \App\Models\ProductVariantPrice::whereNotNull('vat_rate_id')
+        $inUseIds = ProductVariantPrice::whereNotNull('vat_rate_id')
             ->distinct()
             ->pluck('vat_rate_id')
             ->all();
@@ -43,7 +44,11 @@ class SettingsController extends Controller
 
     public function updateRolePermissions(Request $request): JsonResponse
     {
-        $this->ensureGod();
+        // La matrice permessi è il meccanismo che potrebbe permettere a
+        // un attore con `settings.manage` di concedersi `users.manage-miticko`
+        // (privilege escalation). Richiede quindi ruolo miticko-admin hardcoded,
+        // non il permesso `settings.manage`.
+        abort_unless(Auth::user()?->hasRole('miticko-admin'), 403, 'Operazione riservata a Miticko Admin.');
 
         $data = $request->validate([
             'permissions' => ['required', 'array'],
@@ -62,6 +67,7 @@ class SettingsController extends Controller
             // Miticko Admin ha sempre tutti i permessi, non è modificabile.
             if ($roleName === 'miticko-admin') {
                 $role->syncPermissions($validPermissions);
+
                 continue;
             }
 

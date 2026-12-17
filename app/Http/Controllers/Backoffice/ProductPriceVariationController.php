@@ -7,9 +7,19 @@ use App\Models\Product;
 use App\Models\ProductPriceVariation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ProductPriceVariationController extends Controller
 {
+    private function authorizeAccess(Product $product): void
+    {
+        $user = Auth::user();
+        abort_unless($user?->can('products.manage'), 403);
+        if ($user->isPartnerUser() && (int) $product->partner_id !== (int) $user->partner_id) {
+            abort(403);
+        }
+    }
+
     private function serialize(ProductPriceVariation $v): array
     {
         return [
@@ -28,6 +38,7 @@ class ProductPriceVariationController extends Controller
 
     public function index(Product $product): JsonResponse
     {
+        $this->authorizeAccess($product);
         $variations = $product->priceVariations()
             ->orderBy('date_from')
             ->get()
@@ -47,6 +58,7 @@ class ProductPriceVariationController extends Controller
 
     public function store(Request $request, Product $product): JsonResponse
     {
+        $this->authorizeAccess($product);
         $data = $request->validate([
             'date_from' => 'required|date',
             'date_to' => 'required|date|after_or_equal:date_from',
@@ -68,6 +80,7 @@ class ProductPriceVariationController extends Controller
 
     public function update(Request $request, Product $product, ProductPriceVariation $variation): JsonResponse
     {
+        $this->authorizeAccess($product);
         abort_if((int) $variation->product_id !== (int) $product->id, 403);
 
         $data = $request->validate([
@@ -91,6 +104,7 @@ class ProductPriceVariationController extends Controller
 
     public function destroy(Product $product, ProductPriceVariation $variation): JsonResponse
     {
+        $this->authorizeAccess($product);
         abort_if((int) $variation->product_id !== (int) $product->id, 403);
         $variation->delete();
 

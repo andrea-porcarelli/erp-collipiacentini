@@ -47,10 +47,18 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
 
-        // Escludi webhook Stripe dalla verifica CSRF
+        // Escludi webhook Stripe + endpoint API stateless (autenticati via
+        // token custom, non sessione). Eccezioni granulari per non lasciare
+        // scoperti futuri endpoint API session-authenticated.
         $middleware->validateCsrfTokens(except: [
             'stripe/webhook',
-            'api/*',
+            'api/v1/public/*',
+            'api/v1/widget/*',
+            'api/v1/health',
+            'api/v1/catalog',
+            'api/v1/catalog/*',
+            'api/v1/products/*',
+            'api/v1/sync/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

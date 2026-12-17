@@ -6,9 +6,22 @@ use App\Models\Product;
 use App\Models\ProductAvailability;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ProductAvailabilityController extends CrudController
 {
+    private function authorizeProduct(int $productId): Product
+    {
+        $product = Product::findOrFail($productId);
+        $user = Auth::user();
+        abort_unless($user?->can('products.manage'), 403);
+        if ($user->isPartnerUser() && (int) $product->partner_id !== (int) $user->partner_id) {
+            abort(403);
+        }
+
+        return $product;
+    }
+
     /**
      * Ritorna tutti gli slot del template settimanale del prodotto,
      * raggruppati per giorno della settimana (1=Lun … 7=Dom).
@@ -16,7 +29,7 @@ class ProductAvailabilityController extends CrudController
     public function index(int $productId, int $dayIndex): JsonResponse
     {
         try {
-            $product = Product::findOrFail($productId);
+            $product = $this->authorizeProduct($productId);
 
             $slots = ProductAvailability::where('product_id', $product->id)
                 ->where('day_of_week', $dayIndex)
@@ -29,8 +42,6 @@ class ProductAvailabilityController extends CrudController
                 'response' => view('backoffice.products.slots', compact('product', 'slots'))->render(),
             ]);
         } catch (\Exception $e) {
-            dd($e);
-
             return $this->exception($e);
         }
     }
@@ -41,12 +52,11 @@ class ProductAvailabilityController extends CrudController
     public function store(Request $request, int $productId): JsonResponse
     {
         try {
+            $product = $this->authorizeProduct($productId);
             $request->validate([
                 'day_of_week' => 'required|integer|min:1|max:7',
                 'time' => 'required|date_format:H:i',
             ]);
-
-            $product = Product::findOrFail($productId);
 
             $slot = ProductAvailability::create([
                 'product_id' => $product->id,
@@ -70,6 +80,7 @@ class ProductAvailabilityController extends CrudController
     public function update(Request $request, int $productId, int $slotId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
             $request->validate([
                 'time' => 'required|date_format:H:i',
             ]);
@@ -96,6 +107,7 @@ class ProductAvailabilityController extends CrudController
     public function destroy(int $productId, int $slotId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
             ProductAvailability::where('product_id', $productId)
                 ->whereNotNull('day_of_week')
                 ->findOrFail($slotId)

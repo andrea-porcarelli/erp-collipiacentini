@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Backoffice;
 
 use App\Interfaces\ProductFaqInterface;
 use App\Models\Language;
+use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ProductFaqController extends CrudController
 {
@@ -18,9 +20,22 @@ class ProductFaqController extends CrudController
         $this->interface = $interface;
     }
 
+    private function authorizeProduct(int $productId): Product
+    {
+        $product = Product::findOrFail($productId);
+        $user = Auth::user();
+        abort_unless($user?->can('products.manage'), 403);
+        if ($user->isPartnerUser() && (int) $product->partner_id !== (int) $user->partner_id) {
+            abort(403);
+        }
+
+        return $product;
+    }
+
     public function index(int $productId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
             $faqs = $this->interface->filters(['product_id' => $productId])
                 ->get()
                 ->map(fn ($faq) => [
@@ -38,6 +53,7 @@ class ProductFaqController extends CrudController
     public function store(Request $request, int $productId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
             $request->validate([
                 'question' => 'required|string',
                 'answer' => 'required|string',
@@ -66,6 +82,7 @@ class ProductFaqController extends CrudController
     public function update(Request $request, int $productId, int $faqId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
             $request->validate([
                 'question' => 'required|string',
                 'answer' => 'required|string',
@@ -74,6 +91,7 @@ class ProductFaqController extends CrudController
 
             $lang = Language::findOrFail($request->input('language_id'));
             $faq = $this->interface->find($faqId);
+            abort_if((int) $faq->product_id !== $productId, 403);
 
             $faq->setContentFields([
                 'question' => $request->input('question'),
@@ -93,6 +111,9 @@ class ProductFaqController extends CrudController
     public function destroy(int $productId, int $faqId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
+            $faq = $this->interface->find($faqId);
+            abort_if((int) $faq->product_id !== $productId, 403);
             $this->interface->remove($faqId);
 
             return $this->success();
@@ -104,7 +125,9 @@ class ProductFaqController extends CrudController
     public function getTranslations(int $productId, int $faqId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
             $faq = $this->interface->find($faqId);
+            abort_if((int) $faq->product_id !== $productId, 403);
             $languages = Language::where('is_active', 1)->get();
 
             $data = $languages->map(fn ($lang) => [
@@ -124,7 +147,9 @@ class ProductFaqController extends CrudController
     public function saveTranslations(Request $request, int $productId, int $faqId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
             $faq = $this->interface->find($faqId);
+            abort_if((int) $faq->product_id !== $productId, 403);
 
             foreach ($request->input('translations', []) as $translation) {
                 $lang = Language::find($translation['language_id']);

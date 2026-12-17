@@ -10,6 +10,7 @@ use App\Services\StripePaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
+use Stripe\Exception\SignatureVerificationException;
 
 class StripeWebhookController extends Controller
 {
@@ -28,7 +29,7 @@ class StripeWebhookController extends Controller
 
         try {
             $event = $this->stripeService->constructWebhookEvent($payload, $sigHeader);
-        } catch (\Stripe\Exception\SignatureVerificationException $e) {
+        } catch (SignatureVerificationException $e) {
             Log::error('Stripe webhook signature verification failed', [
                 'error' => $e->getMessage(),
             ]);
@@ -46,6 +47,16 @@ class StripeWebhookController extends Controller
             'type' => $event->type,
             'id' => $event->id,
         ]);
+
+        // L'account Stripe è condiviso con altre app Miticko: ignora gli eventi
+        // non marcati come nostri per evitare che un PaymentIntent di un'altra
+        // app con un metadata.order_id casualmente collidente marchi un nostro
+        // ordine come pagato. Risponde 200 per non innescare retry da Stripe.
+        if (! $this->isMitickoEvent($event)) {
+            Log::info('Stripe webhook ignored: not a Miticko event', ['id' => $event->id, 'type' => $event->type]);
+
+            return response('OK', 200);
+        }
 
         switch ($event->type) {
             case 'payment_intent.succeeded':

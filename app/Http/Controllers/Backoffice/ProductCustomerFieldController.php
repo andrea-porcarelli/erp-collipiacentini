@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Backoffice;
 
 use App\Interfaces\ProductCustomerFieldInterface;
+use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class ProductCustomerFieldController extends CrudController
@@ -18,6 +20,18 @@ class ProductCustomerFieldController extends CrudController
         $this->interface = $interface;
     }
 
+    private function authorizeProduct(int $productId): Product
+    {
+        $product = Product::findOrFail($productId);
+        $user = Auth::user();
+        abort_unless($user?->can('products.manage'), 403);
+        if ($user->isPartnerUser() && (int) $product->partner_id !== (int) $user->partner_id) {
+            abort(403);
+        }
+
+        return $product;
+    }
+
     /**
      * Sostituisce interamente la configurazione dei campi cliente per il prodotto.
      * Accetta: { fields: [{customer_field_type_id: 1, is_required: true}, ...] }
@@ -26,6 +40,7 @@ class ProductCustomerFieldController extends CrudController
     public function sync(Request $request, int $productId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
             $request->validate([
                 'fields' => 'present|array',
                 'fields.*.customer_field_type_id' => 'required|integer|exists:customer_field_types,id',

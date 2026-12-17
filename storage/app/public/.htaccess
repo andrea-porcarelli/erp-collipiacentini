@@ -1,0 +1,23 @@
+# Difesa in profondità contro RCE via upload: disabilita l'esecuzione di
+# script PHP e altri linguaggi lato server dentro la cartella degli upload.
+# Un bypass della validazione MIME lato applicativo non basterebbe a ottenere
+# RCE se il webserver non esegue il file comunque.
+
+<FilesMatch "\.(php|phtml|phar|php[0-9]|pl|py|cgi|sh|asp|aspx|jsp)$">
+    Require all denied
+</FilesMatch>
+
+# Niente directory listing (evita enumerazione file caricati)
+Options -Indexes
+
+# SVG caricati vengono scaricati, non renderizzati: previene stored XSS
+# (uno script nel SVG verrebbe eseguito nell'origin del backoffice).
+<FilesMatch "\.svg$">
+    Header always set Content-Disposition "attachment"
+    Header always set Content-Security-Policy "default-src 'none'"
+</FilesMatch>
+
+# Niente HTML eseguibile come pagina standalone nel contesto dell'origin
+<FilesMatch "\.(html?|htm)$">
+    Header always set Content-Disposition "attachment"
+</FilesMatch>

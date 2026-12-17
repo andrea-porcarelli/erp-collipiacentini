@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Backoffice;
 
 use App\Interfaces\ProductLinkInterface;
 use App\Models\Language;
+use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ProductLinkController extends CrudController
 {
@@ -18,9 +20,22 @@ class ProductLinkController extends CrudController
         $this->interface = $interface;
     }
 
+    private function authorizeProduct(int $productId): Product
+    {
+        $product = Product::findOrFail($productId);
+        $user = Auth::user();
+        abort_unless($user?->can('products.manage'), 403);
+        if ($user->isPartnerUser() && (int) $product->partner_id !== (int) $user->partner_id) {
+            abort(403);
+        }
+
+        return $product;
+    }
+
     public function index(int $productId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
             $links = $this->interface->filters(['product_id' => $productId])
                 ->get()
                 ->map(fn ($link) => [
@@ -38,6 +53,7 @@ class ProductLinkController extends CrudController
     public function store(Request $request, int $productId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
             $request->validate([
                 'label' => 'required|string|max:255',
                 'link' => 'required|url|max:255',
@@ -68,6 +84,7 @@ class ProductLinkController extends CrudController
     public function update(Request $request, int $productId, int $linkId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
             $request->validate([
                 'label' => 'required|string|max:255',
                 'link' => 'required|url|max:255',
@@ -80,6 +97,7 @@ class ProductLinkController extends CrudController
             ]);
 
             $link = $this->interface->find($linkId);
+            abort_if((int) $link->product_id !== $productId, 403);
 
             $this->interface->edit($link, [
                 'label' => $request->input('label'),
@@ -101,6 +119,9 @@ class ProductLinkController extends CrudController
     public function destroy(int $productId, int $linkId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
+            $link = $this->interface->find($linkId);
+            abort_if((int) $link->product_id !== $productId, 403);
             $this->interface->remove($linkId);
 
             return $this->success();
@@ -112,7 +133,9 @@ class ProductLinkController extends CrudController
     public function getTranslations(int $productId, int $linkId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
             $link = $this->interface->find($linkId);
+            abort_if((int) $link->product_id !== $productId, 403);
             $languages = Language::where('is_active', 1)->get();
 
             $data = $languages->map(fn ($lang) => [
@@ -136,7 +159,9 @@ class ProductLinkController extends CrudController
     public function saveTranslations(Request $request, int $productId, int $linkId): JsonResponse
     {
         try {
+            $this->authorizeProduct($productId);
             $link = $this->interface->find($linkId);
+            abort_if((int) $link->product_id !== $productId, 403);
 
             foreach ($request->input('translations', []) as $translation) {
                 $lang = Language::find($translation['language_id']);
