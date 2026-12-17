@@ -159,7 +159,7 @@
                                                    data-consent-id="{{ $pc->id }}"
                                                    data-required="{{ $pc->is_required ? '1' : '0' }}"
                                                    @if($pc->is_required) required @endif>
-                                            <span class="consent-text">{!! $pcText !!}</span>
+                                            <span class="consent-text">{!! clean($pcText, 'wysiwyg') !!}</span>
                                         </label>
                                     </div>
                                 @endforeach

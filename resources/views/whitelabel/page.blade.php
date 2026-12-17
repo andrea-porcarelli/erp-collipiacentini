@@ -49,7 +49,7 @@
                             @if(trim(strip_tags($content)) === '')
                                 <p class="text-muted">{{ __('whitelabel.page.empty') }}</p>
                             @else
-                                {!! $content !!}
+                                {!! clean($content, 'wysiwyg') !!}
                             @endif
                         </div>
                     </x-card>

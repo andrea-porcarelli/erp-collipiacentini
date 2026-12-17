@@ -32,7 +32,7 @@
 
                 <div class="d-block d-sm-none">
                     <x-card :title="$partner->partner_name"  class="card-spacing">
-                        {!!   $partner->contentField('description_short') !!}
+                        {!! clean($partner->contentField('description_short'), 'wysiwyg') !!}
                     </x-card>
 
                     <x-card :title="__('whitelabel.sidebar.useful_links_title')" class="card-spacing">

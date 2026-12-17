@@ -11,7 +11,7 @@
 @endif
 <div class="d-none d-sm-block">
     <x-card-whitelabel :title="$partner->partner_name" class="card-spacing">
-        {!!   $partner->contentField('description_short') !!}
+        {!! clean($partner->contentField('description_short'), 'wysiwyg') !!}
     </x-card-whitelabel>
 
     <x-card-whitelabel :title="__('whitelabel.sidebar.useful_links_title')" class="card-spacing">

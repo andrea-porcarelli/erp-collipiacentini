@@ -12,7 +12,7 @@
             </aside>
             <div class="col-12 col-sm-9">
                 <x-card :pre_title="$product->partner?->partner_name" :title="$product->contentField('long_title')" class="product-card" h1="true" leading="fa-shield-check">
-                    {!! $product->product_tags !!}
+                    {!! clean($product->product_tags, 'wysiwyg') !!}
                     @if(! $product->is_available)
                         <div class="product-unavailable" role="status" aria-live="polite">
                             <div class="product-unavailable-icon">
@@ -49,7 +49,7 @@
                 </x-card>
                 <x-card title="Descrizione" class="product-card" h2="true" leading="fa-shield-check">
                     <div class="product-description">
-                        {!! $product->description !!}
+                        {!! clean($product->description, 'wysiwyg') !!}
                     </div>
                 </x-card>
                 @if($product->features->count() > 0)
@@ -104,7 +104,7 @@
                                     </h2>
                                     <div id="faq-{{ $faq->id }}" class="accordion-collapse collapse" data-bs-parent="#faq-accordion">
                                         <div class="accordion-body px-0 text-secondary">
-                                            {!! nl2br($faq->contentField('answer')) !!}
+                                            {!! clean(nl2br($faq->contentField('answer')), 'wysiwyg') !!}
                                         </div>
                                     </div>
                                 </div>
