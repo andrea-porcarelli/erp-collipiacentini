@@ -3,10 +3,8 @@
 use App\Http\Middleware\ApiToken;
 use App\Http\Middleware\CaptureAttribution;
 use App\Http\Middleware\CartExists;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\Token;
-use Spatie\Permission\Middleware\PermissionMiddleware;
-use Spatie\Permission\Middleware\RoleMiddleware;
-use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 use App\Http\Middleware\WidgetCors;
 use App\Http\Middleware\WidgetToken;
 use App\Notifications\ErrorTelegramNotify;
@@ -18,6 +16,9 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Request;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -29,6 +30,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+
+        $middleware->web(append: [
+            SecurityHeaders::class,
+        ]);
 
         $middleware->alias([
             'token' => Token::class,

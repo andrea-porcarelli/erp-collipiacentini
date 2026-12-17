@@ -12,6 +12,8 @@ class EditorMediaController extends Controller
 {
     public function uploadImage(Request $request): JsonResponse
     {
+        abort_unless(Auth::user()?->can('products.manage'), 403);
+
         $validator = validator($request->all(), [
             'upload' => 'required|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
         ]);

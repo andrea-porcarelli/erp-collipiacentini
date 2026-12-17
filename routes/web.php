@@ -30,6 +30,8 @@ use App\Http\Controllers\Frontend\BookingController;
 use App\Http\Controllers\Frontend\PaymentController;
 use App\Http\Controllers\Frontend\SitemapController;
 use App\Http\Controllers\Frontend\StripeWebhookController;
+use App\Models\Partner;
+use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
 $adminDomain = config('app.admin_domain');
@@ -68,14 +70,13 @@ Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle'])->name
 
 // Pagine statiche partner (contatti, privacy-policy, cookie-policy, termini-condizioni).
 // Risolte da dominio (whitelabel_domain) oppure da slug nel path (whitelabel_no_domain).
-$partnerPages = array_keys(\App\Models\Partner::PAGES);
+$partnerPages = array_keys(Partner::PAGES);
 Route::get('/{page}', [BookingController::class, 'page'])
     ->whereIn('page', $partnerPages)
     ->name('partner.page');
 Route::get('/{slug}/{page}', [BookingController::class, 'page'])
     ->whereIn('page', $partnerPages)
     ->name('partner.page.slug');
-
 
 Route::domain($adminDomain)
     ->group(function () {
@@ -88,12 +89,12 @@ Route::domain($adminDomain)
             }
         });
         Route::get('/login', [LoginController::class, 'index'])->name('login');
-        Route::post('/login', [LoginController::class, 'login']);
+        Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1');
 
         // Pagina di test del widget stand-alone (debug). In produzione il widget è iniettato
         // dal plugin WordPress via <script src="widget.js"> + <div data-miticko-widget>.
         Route::get('/widget/booking/{productCode}', function (string $productCode) {
-            $product = \App\Models\Product::where('id', (int) preg_replace('/\D/', '', $productCode))->first();
+            $product = Product::where('id', (int) preg_replace('/\D/', '', $productCode))->first();
             abort_if(! $product, 404);
 
             return view('widget.booking', ['product' => $product]);
@@ -262,15 +263,15 @@ Route::domain($adminDomain)
             Route::put('partners/{partner}/consents/{consent}/translations', [PartnerConsentController::class, 'saveTranslations'])->name('partners.consents.translations.save');
             Route::resource('users', UserController::class);
             Route::prefix('statistics')->name('statistics.')->group(function () {
-                Route::get('/',                       [StatisticsController::class, 'revenue'])->name('index');
-                Route::get('fatturato',               [StatisticsController::class, 'revenue'])->name('revenue');
-                Route::post('fatturato/data',         [StatisticsController::class, 'revenueData'])->name('revenue.data');
-                Route::get('fatturato/export.csv',    [StatisticsController::class, 'revenueExport'])->name('revenue.export');
-                Route::get('ordini',                  [StatisticsController::class, 'orders'])->name('orders');
-                Route::get('prodotto',                [StatisticsController::class, 'product'])->name('product');
-                Route::get('categoria',               [StatisticsController::class, 'category'])->name('category');
-                Route::get('partner',                 [StatisticsController::class, 'partner'])->name('partner');
-                Route::get('clienti',                 [StatisticsController::class, 'customers'])->name('customers');
+                Route::get('/', [StatisticsController::class, 'revenue'])->name('index');
+                Route::get('fatturato', [StatisticsController::class, 'revenue'])->name('revenue');
+                Route::post('fatturato/data', [StatisticsController::class, 'revenueData'])->name('revenue.data');
+                Route::get('fatturato/export.csv', [StatisticsController::class, 'revenueExport'])->name('revenue.export');
+                Route::get('ordini', [StatisticsController::class, 'orders'])->name('orders');
+                Route::get('prodotto', [StatisticsController::class, 'product'])->name('product');
+                Route::get('categoria', [StatisticsController::class, 'category'])->name('category');
+                Route::get('partner', [StatisticsController::class, 'partner'])->name('partner');
+                Route::get('clienti', [StatisticsController::class, 'customers'])->name('customers');
             });
         });
     });

@@ -8,6 +8,8 @@ use App\Models\Language;
 use App\Models\PartnerConsent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class PartnerConsentController extends CrudController
 {
@@ -26,6 +28,7 @@ class PartnerConsentController extends CrudController
     public function index(int $partnerId): JsonResponse
     {
         try {
+            $this->ensurePartnerAccessible($partnerId);
             $items = PartnerConsent::where('partner_id', $partnerId)
                 ->current()
                 ->orderBy('position')
@@ -41,6 +44,7 @@ class PartnerConsentController extends CrudController
     public function enable(int $partnerId): JsonResponse
     {
         try {
+            $this->ensurePartnerAccessible($partnerId);
             $partner = $this->partnerInterface->find($partnerId);
             $this->partnerInterface->edit($partner, ['consents_enabled' => true]);
 
@@ -71,6 +75,7 @@ class PartnerConsentController extends CrudController
     public function store(Request $request, int $partnerId): JsonResponse
     {
         try {
+            $this->ensurePartnerAccessible($partnerId);
             $partner = $this->partnerInterface->find($partnerId);
 
             $data = $this->validatedPayload($request);
@@ -98,6 +103,7 @@ class PartnerConsentController extends CrudController
     public function update(Request $request, int $partnerId, int $consentId): JsonResponse
     {
         try {
+            $this->ensurePartnerAccessible($partnerId);
             $consent = PartnerConsent::where('partner_id', $partnerId)
                 ->current()
                 ->findOrFail($consentId);
@@ -117,7 +123,7 @@ class PartnerConsentController extends CrudController
             if ($textChanged && $consent->orderConsents()->exists()) {
                 // Copy-on-write: creiamo una nuova versione, quella vecchia resta
                 // puntata dagli ordini storici come snapshot immutabile.
-                $newConsent = \Illuminate\Support\Facades\DB::transaction(function () use ($consent, $data) {
+                $newConsent = DB::transaction(function () use ($consent, $data) {
                     $new = PartnerConsent::create([
                         'partner_id' => $consent->partner_id,
                         'code' => $consent->code,
@@ -174,6 +180,7 @@ class PartnerConsentController extends CrudController
     public function toggleActive(Request $request, int $partnerId, int $consentId): JsonResponse
     {
         try {
+            $this->ensurePartnerAccessible($partnerId);
             $consent = PartnerConsent::where('partner_id', $partnerId)->findOrFail($consentId);
             $this->interface->edit($consent, ['is_active' => (bool) $request->input('is_active')]);
 
@@ -186,6 +193,7 @@ class PartnerConsentController extends CrudController
     public function reorder(Request $request, int $partnerId): JsonResponse
     {
         try {
+            $this->ensurePartnerAccessible($partnerId);
             $ids = (array) $request->input('ordered_ids', []);
             foreach ($ids as $position => $id) {
                 PartnerConsent::where('partner_id', $partnerId)
@@ -202,6 +210,7 @@ class PartnerConsentController extends CrudController
     public function destroy(int $partnerId, int $consentId): JsonResponse
     {
         try {
+            $this->ensurePartnerAccessible($partnerId);
             $consent = PartnerConsent::where('partner_id', $partnerId)->findOrFail($consentId);
             if ($consent->is_locked) {
                 return $this->exception(new \Exception('Questo consenso non può essere eliminato.'));
@@ -224,6 +233,7 @@ class PartnerConsentController extends CrudController
     public function getTranslations(int $partnerId, int $consentId): JsonResponse
     {
         try {
+            $this->ensurePartnerAccessible($partnerId);
             $consent = PartnerConsent::where('partner_id', $partnerId)->findOrFail($consentId);
             $languages = Language::where('is_active', 1)->get();
 
@@ -243,6 +253,7 @@ class PartnerConsentController extends CrudController
     public function saveTranslations(Request $request, int $partnerId, int $consentId): JsonResponse
     {
         try {
+            $this->ensurePartnerAccessible($partnerId);
             $consent = PartnerConsent::where('partner_id', $partnerId)->findOrFail($consentId);
 
             foreach ($request->input('translations', []) as $t) {
@@ -256,6 +267,19 @@ class PartnerConsentController extends CrudController
             return $this->success();
         } catch (\Exception $e) {
             return $this->exception($e, $request);
+        }
+    }
+
+    /**
+     * Gate su ogni operazione: richiede `partners.manage` e, per i partner-user,
+     * confina l'azione al proprio partner_id.
+     */
+    private function ensurePartnerAccessible(int $partnerId): void
+    {
+        $user = Auth::user();
+        abort_unless($user?->can('partners.manage'), 403);
+        if ($user->isPartnerUser() && (int) $user->partner_id !== $partnerId) {
+            abort(403);
         }
     }
 

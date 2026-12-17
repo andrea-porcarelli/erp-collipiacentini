@@ -9,7 +9,11 @@ class StorePartnerRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return Auth::check();
+        $user = Auth::user();
+
+        return $user !== null
+            && $user->can('partners.manage')
+            && $user->isMiticko();
     }
 
     public function rules(): array

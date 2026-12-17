@@ -29,13 +29,22 @@ abstract class Controller
         Log::error($who.' '.$e->getMessage().' in '.$e->getFile().' at line '.$e->getLine().PHP_EOL.$e->getTraceAsString());
 
         if ($expectsJson) {
-            return response()->json([
-                'message' => $e->getMessage().' in '.$e->getFile().' at line '.$e->getLine(),
+            $payload = [
+                'message' => config('app.debug')
+                    ? $e->getMessage().' in '.$e->getFile().' at line '.$e->getLine()
+                    : $e->getMessage(),
                 'errors' => isset($e->validator) ? $e->validator->getMessageBag() : '',
-                'trace' => $e->getTraceAsString(),
-            ], 422);
+            ];
+            if (config('app.debug')) {
+                $payload['trace'] = $e->getTraceAsString();
+            }
+
+            return response()->json($payload, 422);
         }
-        dd($e);
+        if (config('app.debug')) {
+            dd($e);
+        }
+        abort(500);
     }
 
     public function success(array $response = ['response' => 'success']): JsonResponse

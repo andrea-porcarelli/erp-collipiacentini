@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -44,6 +45,8 @@ class PartnerReportController extends Controller
 
     public function show(Request $request, Partner $partner): View
     {
+        $this->authorizePartnerAccess($partner);
+
         [$year, $month] = $this->resolvePeriod($request);
 
         $partner->loadMissing('billing', 'logo');
@@ -62,11 +65,13 @@ class PartnerReportController extends Controller
 
     public function pdf(Request $request, Partner $partner): Response
     {
+        $this->authorizePartnerAccess($partner);
+
         [$year, $month] = $this->resolvePeriod($request);
 
         $filename = sprintf(
             'report-commissioni-%s-%04d-%02d.pdf',
-            \Illuminate\Support\Str::slug($partner->partner_code ?: $partner->partner_name ?: 'partner'),
+            Str::slug($partner->partner_code ?: $partner->partner_name ?: 'partner'),
             $year,
             $month,
         );
@@ -142,7 +147,7 @@ class PartnerReportController extends Controller
 
         $filename = sprintf(
             'report-%s-%04d-%02d.pdf',
-            \Illuminate\Support\Str::slug($partner->partner_code ?: $partner->partner_name ?: 'partner'),
+            Str::slug($partner->partner_code ?: $partner->partner_name ?: 'partner'),
             $partnerReport->year,
             $partnerReport->month,
         );

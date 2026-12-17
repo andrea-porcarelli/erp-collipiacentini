@@ -13,6 +13,7 @@ use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -55,6 +56,7 @@ class PartnerController extends CrudController
     public function show(int $id): View
     {
         $model = $this->interface->find($id);
+        $this->ensurePartnerAccessible($model);
         $model->loadMissing('billing', 'logo');
         $hasOrders = $model->orders()->exists();
         $pluginVersion = $this->readPluginVersion();
@@ -75,11 +77,11 @@ class PartnerController extends CrudController
             return null;
         }
 
-        return \Illuminate\Support\Facades\Cache::remember(
+        return Cache::remember(
             'wp-plugin:version:'.filemtime($path),
             now()->addDay(),
             function () use ($path) {
-                $zip = new \ZipArchive();
+                $zip = new \ZipArchive;
                 if ($zip->open($path) !== true) {
                     return null;
                 }
@@ -104,8 +106,9 @@ class PartnerController extends CrudController
 
     public function uploadLogo(Request $request, Partner $partner): JsonResponse
     {
+        $this->ensurePartnerAccessible($partner);
         $request->validate([
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp,svg|max:2048',
+            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         if ($existing = $partner->logo()->first()) {
@@ -135,6 +138,7 @@ class PartnerController extends CrudController
 
     public function deleteLogo(Partner $partner): JsonResponse
     {
+        $this->ensurePartnerAccessible($partner);
         if ($logo = $partner->logo()->first()) {
             Storage::disk('public')->delete($logo->file_path);
             $logo->delete();
@@ -160,6 +164,7 @@ class PartnerController extends CrudController
     {
         try {
             $partner = $this->interface->find($id);
+            $this->ensurePartnerAccessible($partner);
 
             match ($request->input('section')) {
                 'info' => $this->updateInfo($partner, $request),
@@ -252,6 +257,7 @@ class PartnerController extends CrudController
     {
         try {
             $partner = $this->interface->find($id);
+            $this->ensurePartnerAccessible($partner);
             $token = Str::random(64);
             $this->interface->edit($partner, ['token' => $token]);
 
@@ -292,6 +298,7 @@ class PartnerController extends CrudController
     {
         try {
             $partner = $this->interface->find($id);
+            $this->ensurePartnerAccessible($partner);
             $secret = Str::random(64);
             $this->interface->edit($partner, ['wordpress_webhook_secret' => $secret]);
 
@@ -314,6 +321,7 @@ class PartnerController extends CrudController
     public function downloadPlugin(int $id)
     {
         $partner = $this->interface->find($id);
+        $this->ensurePartnerAccessible($partner);
 
         if (empty($partner->token) || empty($partner->wordpress_webhook_secret)) {
             abort(422, 'Genera prima la chiave API e la chiave segreta webhook');
@@ -329,7 +337,7 @@ class PartnerController extends CrudController
             abort(500, 'Impossibile preparare il plugin');
         }
 
-        $zip = new \ZipArchive();
+        $zip = new \ZipArchive;
         if ($zip->open($tmpPath) !== true) {
             @unlink($tmpPath);
             abort(500, 'Archivio plugin corrotto');
@@ -357,11 +365,11 @@ class PartnerController extends CrudController
     {
         // Esporto come var_export: nessun escaping manuale, gestisce in automatico
         // apici e caratteri speciali. Produce stringa PHP sintatticamente valida.
-        $apiKey        = var_export((string) $partner->token, true);
+        $apiKey = var_export((string) $partner->token, true);
         $webhookSecret = var_export((string) $partner->wordpress_webhook_secret, true);
-        $apiBase       = var_export(rtrim(config('app.url'), '/').'/api/v1', true);
-        $partnerName   = var_export((string) $partner->partner_name, true);
-        $generatedAt   = now()->toIso8601String();
+        $apiBase = var_export(rtrim(config('app.url'), '/').'/api/v1', true);
+        $partnerName = var_export((string) $partner->partner_name, true);
+        $generatedAt = now()->toIso8601String();
 
         return <<<PHP
 <?php
@@ -425,6 +433,7 @@ PHP;
             $this->authorizeField($field);
 
             $partner = $this->interface->find($id);
+            $this->ensurePartnerAccessible($partner);
             $languages = Language::where('is_active', 1)->get();
 
             $data = $languages->map(fn ($lang) => [
@@ -446,6 +455,7 @@ PHP;
             $this->authorizeField($field);
 
             $partner = $this->interface->find($id);
+            $this->ensurePartnerAccessible($partner);
 
             foreach ($request->input('translations', []) as $translation) {
                 $lang = Language::find($translation['language_id'] ?? null);
@@ -481,13 +491,32 @@ PHP;
         }
     }
 
+    /**
+     * Gate su ogni operazione partner-centrica: richiede il permesso
+     * `partners.manage` e, per i partner-user, confina l'azione al proprio
+     * partner_id.
+     */
+    private function ensurePartnerAccessible(Partner $partner): void
+    {
+        $user = Auth::user();
+        abort_unless($user?->can('partners.manage'), 403);
+
+        if ($user->isPartnerUser() && (int) $partner->id !== (int) $user->partner_id) {
+            abort(403);
+        }
+    }
+
     public function data(Request $request): JsonResponse
     {
         try {
+            $current = Auth::user();
+            abort_unless($current?->can('partners.manage'), 403);
+
             $filters = $request->get('filters') ?? [];
 
             $elements = $this->interface->filters($filters)
                 ->with('billing')
+                ->when($current->isPartnerUser(), fn ($q) => $q->where('id', (int) $current->partner_id))
                 ->orderByDesc('id');
 
             return $this->editColumns(datatables()->of($elements), $this->route_name(__CLASS__), ['edit', 'report', 'status'])

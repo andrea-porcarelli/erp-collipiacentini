@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Backoffice\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rules\Password;
 
 class StoreUserRequest extends FormRequest
 {
@@ -19,7 +20,7 @@ class StoreUserRequest extends FormRequest
         $rules = [
             'name' => ['required'],
             'email' => ['required', 'email', 'unique:users,email'],
-            'password' => ['required', 'min:8'],
+            'password' => ['required', Password::min(10)->letters()->mixedCase()->numbers()],
             'role' => ['required', 'in:'.implode(',', $assignable)],
         ];
 
@@ -38,7 +39,7 @@ class StoreUserRequest extends FormRequest
             'email.email' => 'Inserisci un indirizzo email valido',
             'email.unique' => 'Questa email è già stata usata',
             'password.required' => 'La password è obbligatoria',
-            'password.min' => 'La password deve avere almeno 8 caratteri',
+            'password.min' => 'La password deve avere almeno 10 caratteri con lettere maiuscole, minuscole e numeri',
             'role.required' => 'Il ruolo è obbligatorio',
             'role.in' => 'Ruolo non consentito',
             'partner_id.required' => 'Devi selezionare un partner',

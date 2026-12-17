@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class PartnerUserController extends CrudController
 {
@@ -24,12 +25,14 @@ class PartnerUserController extends CrudController
     public function store(Request $request, int $partnerId): JsonResponse
     {
         try {
-            abort_unless(Auth::user()?->can('users.manage'), 403);
+            $current = Auth::user();
+            abort_unless($current?->can('users.manage'), 403);
+            $this->ensurePartnerScope($current, $partnerId);
 
             $request->validate([
                 'name' => 'nullable|string|max:255',
                 'email' => 'required|email|unique:users,email',
-                'password' => 'required|string|min:8',
+                'password' => ['required', 'string', Password::min(10)->letters()->mixedCase()->numbers()],
                 'role' => ['required', 'string', Rule::in(['partner-admin', 'partner-collaboratore'])],
                 'is_active' => 'nullable|boolean',
             ], [
@@ -37,7 +40,7 @@ class PartnerUserController extends CrudController
                 'email.email' => 'Inserisci un indirizzo email valido',
                 'email.unique' => 'Questa email è già in uso',
                 'password.required' => 'La password è obbligatoria',
-                'password.min' => 'La password deve avere almeno 8 caratteri',
+                'password.min' => 'La password deve avere almeno 10 caratteri con lettere maiuscole, minuscole e numeri',
                 'role.required' => 'Il ruolo è obbligatorio',
                 'role.in' => 'Ruolo non consentito per utente partner',
             ]);
@@ -67,21 +70,24 @@ class PartnerUserController extends CrudController
     public function update(Request $request, int $partnerId, int $userId): JsonResponse
     {
         try {
-            abort_unless(Auth::user()?->can('users.manage'), 403);
+            $current = Auth::user();
+            abort_unless($current?->can('users.manage'), 403);
+            $this->ensurePartnerScope($current, $partnerId);
 
             $request->validate([
                 'name' => 'nullable|string|max:255',
                 'email' => 'required|email|unique:users,email,'.$userId,
-                'password' => 'nullable|string|min:8',
+                'password' => ['nullable', 'string', Password::min(10)->letters()->mixedCase()->numbers()],
                 'is_active' => 'nullable|boolean',
             ], [
                 'email.required' => 'L\'email è obbligatoria',
                 'email.email' => 'Inserisci un indirizzo email valido',
                 'email.unique' => 'Questa email è già in uso',
-                'password.min' => 'La password deve avere almeno 8 caratteri',
+                'password.min' => 'La password deve avere almeno 10 caratteri con lettere maiuscole, minuscole e numeri',
             ]);
 
             $user = $this->interface->find($userId);
+            $this->ensureTargetAccessible($current, $user, $partnerId);
 
             $data = [
                 'name' => $request->input('name'),
@@ -107,13 +113,45 @@ class PartnerUserController extends CrudController
     public function destroy(int $partnerId, int $userId): JsonResponse
     {
         try {
-            abort_unless(Auth::user()?->can('users.manage'), 403);
+            $current = Auth::user();
+            abort_unless($current?->can('users.manage'), 403);
+            $this->ensurePartnerScope($current, $partnerId);
+
+            $user = $this->interface->find($userId);
+            $this->ensureTargetAccessible($current, $user, $partnerId);
 
             $this->interface->remove($userId);
 
             return $this->success();
         } catch (\Exception $e) {
             return $this->exception($e);
+        }
+    }
+
+    /**
+     * Un partner-user può operare solo sul proprio partner_id; un utente Miticko
+     * può passare qualunque $partnerId esistente.
+     */
+    private function ensurePartnerScope(User $current, int $partnerId): void
+    {
+        if ($current->isPartnerUser() && (int) $current->partner_id !== $partnerId) {
+            abort(403);
+        }
+    }
+
+    /**
+     * Il target deve appartenere al $partnerId dell'URL e non deve essere un
+     * miticko-admin (quelli si gestiscono da UserController con il permesso
+     * `users.manage-miticko`).
+     */
+    private function ensureTargetAccessible(User $current, User $target, int $partnerId): void
+    {
+        if ((int) $target->partner_id !== $partnerId) {
+            abort(403);
+        }
+
+        if ($target->hasRole('miticko-admin') && ! $current->can('users.manage-miticko')) {
+            abort(403, 'Non puoi modificare un utente Miticko Admin');
         }
     }
 }
