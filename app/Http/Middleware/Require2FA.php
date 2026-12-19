@@ -22,6 +22,14 @@ class Require2FA
             return $next($request);
         }
 
+        // Priorità al cambio password: se l'utente deve prima aggiornare la
+        // password, lascia il turno a ForcePasswordChange. Senza questo bypass
+        // i due middleware si rimbalzano fra /change-password (non in whitelist
+        // qui) e /two-factor/setup (non in whitelist là), generando un loop.
+        if ($user->must_change_password) {
+            return $next($request);
+        }
+
         $allowedRoutes = ['two-factor.setup', 'two-factor.enable', 'two-factor.confirm', 'logout'];
         $currentRoute = $request->route()?->getName();
 
