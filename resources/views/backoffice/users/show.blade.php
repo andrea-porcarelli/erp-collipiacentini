@@ -4,12 +4,12 @@
     $currentUser     = Auth::user();
     $canEditAdvanced = $currentUser->can('users.manage');
     $isGod = $currentUser->isMiticko();
-    // Reset 2FA: lo mostriamo solo nella scheda di un miticko-admin e solo se
-    // chi guarda è anch'esso miticko-admin. L'endpoint lato server è comunque
-    // ristretto allo stesso ruolo.
-    $canResetTwoFactor = $currentUser->hasRole('miticko-admin')
-        && $model->hasRole('miticko-admin')
-        && $model->id !== $currentUser->id;
+    // Scheda 2FA: visibile a un miticko-admin sulla scheda di un miticko-admin,
+    // inclusa la propria, così lo stato è sempre consultabile. Il bottone di
+    // reset viene mostrato solo se la 2FA è già attiva; l'endpoint lato
+    // server è comunque ristretto allo stesso ruolo.
+    $canViewTwoFactor = $currentUser->hasRole('miticko-admin')
+        && $model->hasRole('miticko-admin');
 @endphp
 
 @section('main-content')
@@ -79,7 +79,7 @@
                     </x-card>
                 @endif
 
-                @if($canResetTwoFactor)
+                @if($canViewTwoFactor)
                     <x-card title="Verifica in due passaggi" sub_title="Reset della 2FA quando l'utente ha perso il dispositivo authenticator" class="mt-4 position-relative">
                         <div class="row align-items-center">
                             <div class="col-12 col-sm-8">
