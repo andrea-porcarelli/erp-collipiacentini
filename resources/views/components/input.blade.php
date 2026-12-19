@@ -40,7 +40,7 @@
             <i class="fa-{{ $leading_style }} {{ $leading }} icon"></i>
         @endisset
         <input
-            {{ $attributes->whereStartsWith(['wire:', 'x-', '@', ':']) }}
+            {{ $attributes }}
             class="input-miticko {{ $class }}"
             name="{{ $name }}"
             id="{{ $name }}"
