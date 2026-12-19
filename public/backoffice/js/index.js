@@ -1,5 +1,5 @@
-import App from "./app.js";
-import Login from "./login.js";
+import App from "./app.js?v=4";
+import Login from "./login.js?v=4";
 
 const init = () => {
     App.init();

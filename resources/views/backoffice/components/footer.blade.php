@@ -9,7 +9,7 @@
 
 
 <script src="{{ asset('backoffice/js/lodash.js') }}?v=1.2" type="module"></script>
-<script src="{{ asset('backoffice/js/index.js') }}?v=1.3" type="module"></script>
+<script src="{{ asset('backoffice/js/index.js') }}?v=1.4" type="module"></script>
 <script>
     csrf_token = '{{ csrf_token() }}';
 
