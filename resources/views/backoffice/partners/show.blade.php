@@ -41,35 +41,6 @@
         </div>
     </div>
 
-    {{-- Modale nuovo account utente --}}
-    <x-modal id="modal-user-new" title="Aggiungi utente" primary="Aggiungi" secondary="Annulla" width="640px">
-        <form id="form-user-new">
-            <div class="row g-3">
-                <div class="col-12">
-                    <x-input label="Nome utente" name="name" placeholder="es. Mario Rossi" />
-                </div>
-                <div class="col-12">
-                    <x-input label="Email" name="email" type="email" placeholder="es. mario@example.com" trailing="fa-envelope" trailing_style="regular" required />
-                </div>
-                <div class="col-12">
-                    <x-input label="Password" name="password" type="password" placeholder="Min. 8 caratteri" trailing="fa-lock" trailing_style="regular" required />
-                </div>
-                <div class="col-12 col-md-6">
-                    <x-select label="Ruolo" name="role" required
-                              :options="[
-                                  ['id' => 'partner-collaboratore', 'label' => 'Collaboratore'],
-                                  ['id' => 'partner-admin',         'label' => 'Proprietario'],
-                              ]" />
-                </div>
-                <div class="col-12 col-md-6">
-                    <x-select label="Stato account" name="is_active" required
-                              :options="[['id' => 1, 'label' => 'Abilitato'],['id' => 0, 'label' => 'Disabilitato']]"
-                              leading="fa-lock-open" leading_style="regular" :value="1" />
-                </div>
-            </div>
-        </form>
-    </x-modal>
-
     {{-- Modale traduzioni condivisa --}}
     <div class="modal" tabindex="-1" id="modal-translations">
         <div class="modal-dialog modal-xl">

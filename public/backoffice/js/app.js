@@ -1,38 +1,40 @@
 const sweetConfirm = (text, callback, willClose, title) => {
-    swal(
-        {
-            title: title ?? translate("javascript.swal.confirm.title"),
-            text: text,
-            html: true,
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonText: translate(
-                "javascript.swal.confirm.confirmButtonText"
-            ),
-            cancelButtonText: translate(
-                "javascript.swal.confirm.cancelButtonText"
-            ),
-            customClass: {
-                confirmButton: "btn btn-success",
-                cancelButton: "btn btn-outline-danger ms-1",
+    swal({
+        title: title ?? translate("javascript.swal.confirm.title") ?? 'Sei sicuro?',
+        text: text,
+        icon: "warning",
+        buttons: {
+            cancel: {
+                text: translate("javascript.swal.confirm.cancelButtonText") ?? 'Annulla',
+                value: null,
+                visible: true,
+                closeModal: true,
+                className: "bt-miticko",
             },
-            buttonsStyling: false
-        }).then((result) => {
+            confirm: {
+                text: translate("javascript.swal.confirm.confirmButtonText") ?? 'OK',
+                value: true,
+                visible: true,
+                closeModal: true,
+                className: "bt-miticko",
+            },
+        },
+    }).then((result) => {
         if (result) {
-            swal.close();
             callback();
-        } else {
-            if (willClose !== undefined) {
-                willClose();
-            }
+        } else if (willClose !== undefined) {
+            willClose();
         }
     });
     setTimeout(() => {
-        const confirmButton = document.querySelector('.swal-button--confirm');
-        if (confirmButton) {
-            confirmButton.setAttribute('data-mode', 'buttonSize-Medium buttonEmphasis-High buttonAppearance-Error');
-            confirmButton.classList.add('bt-miticko');
-        }
+        const apply = (selector, dataMode) => {
+            const btn = document.querySelector(selector);
+            if (!btn) return;
+            btn.className = 'bt-miticko';
+            btn.setAttribute('data-mode', dataMode);
+        };
+        apply('.swal-button--confirm', 'buttonSize-Medium buttonEmphasis-High buttonAppearance-Primary');
+        apply('.swal-button--cancel',  'buttonSize-Medium buttonEmphasis-Low buttonAppearance-Primary');
     }, 100);
 };
 
@@ -747,6 +749,21 @@ const init = () => {
         }, 250)
         input.val('');
         App.reloadTable()
+    });
+
+    $(document).on('change', 'select[data-icon-swap]', function () {
+        const selected = this.options[this.selectedIndex];
+        const newIcon = selected ? selected.dataset.icon : null;
+        if (!newIcon) return;
+        const icon = $(this).prev('i.icon');
+        if (!icon.length) return;
+        const styleClasses = ['fa-regular', 'fa-solid', 'fa-light', 'fa-thin', 'fa-duotone', 'fa-brands'];
+        Array.from(icon[0].classList).forEach((c) => {
+            if (c.startsWith('fa-') && !styleClasses.includes(c)) {
+                icon.removeClass(c);
+            }
+        });
+        icon.addClass(newIcon);
     });
 
     $(document).on('click', '.checkbox-miticko', function () {

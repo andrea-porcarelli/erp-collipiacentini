@@ -1,4 +1,4 @@
-import App from "./app.js?v=4";
+import App from "./app.js?v=5";
 import Login from "./login.js?v=4";
 
 const init = () => {

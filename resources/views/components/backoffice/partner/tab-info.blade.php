@@ -41,37 +41,47 @@
 @endphp
 
 <div class="tab-pane fade show active" id="partner-info-panel" role="tabpanel">
-    <x-card title="Informazioni generali" sub_title="Dati principali del partner" class="position-relative">
+    <x-card title="Informazioni generali" class="position-relative">
         <form id="form-partner-info">
-            <div class="row">
-                <div class="col-12 col-sm-4">
+            <div class="row" data-mode="typoTitle-Small typoBody-Small">
+                <div class="col-12 col-sm-7">
                     <x-input :model="$model" name="partner_name" label="Nome partner" required />
                 </div>
-                <div class="col-12 col-sm-4">
+                <div class="col-12 col-sm-2">
                     <x-input :model="$model" name="partner_code" label="Codice partner" required
-                             :disabled="$hasOrders"
-                             :message="$hasOrders ? 'Non modificabile: esistono ordini registrati' : null" />
+                             :disabled="$hasOrders"/>
                 </div>
-                <div class="col-12 col-sm-4">
+                <div class="col-12 col-sm-3">
                     <x-select name="is_active" label="Stato partner" placeholder="Stato partner" required
-                              :options="[['id' => 1, 'label' => 'Abilitato'],['id' => 0, 'label' => 'Non Abilitato']]"
-                              icon="fa-regular fa-lock-open" :model="$model" />
+                              :options="[
+                                  ['id' => 1, 'label' => 'Abilitato', 'icon' => 'fa-lock-open'],
+                                  ['id' => 0, 'label' => 'Non Abilitato', 'icon' => 'fa-lock'],
+                              ]"
+                              leading_style="regular" :model="$model" />
                 </div>
             </div>
         </form>
-
-        <hr class="my-4">
-
-        <div class="mb-2 fw-semibold">Logo partner</div>
-        <div class="d-flex flex-column align-items-start gap-3">
-            <div id="partner-logo-preview" class="d-flex align-items-center justify-content-center border rounded bg-light" style="min-width:200px;height:100px;padding:8px;overflow:hidden">
+        <div class="d-flex flex-column align-items-start mt-spacing-xl" data-mode="typoTitle-Small typoBody-Small">
+            <div class="col-12 col-sm-4 mb-spacing-m">
+                <div class="text-field" data-mode="textfieldSize-Medium textfieldAppearance-Resting">
+                    <label>Logo partner * </label>
+                </div>
+            </div>
+            <div id="partner-logo-preview" class="d-flex align-items-center justify-content-center border rounded bg-light" style="min-width:500px;height:100px;padding:8px;overflow:hidden">
                 @if($model->logo)
                     <img src="{{ asset('storage/' . $model->logo->file_path) }}" alt="Logo {{ $model->partner_name }}" style="max-height:84px;width:auto;object-fit:contain">
                 @else
                     <span class="text-secondary small">Nessun logo</span>
                 @endif
             </div>
-            <div class="d-flex gap-2">
+            <div class="d-flex">
+                <div data-mode="SupptextAppearance-Default">
+                    <div class="supporting-text char-count">
+                        Peso massimo file: 100kb (usa https://compressjpeg.com/ per ridurre il peso)
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-spacing-m">
                 <input type="file" id="partner-logo-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="d-none">
                 <x-button class="btn-logo-upload" label="Carica logo" leading="fa-arrow-up-from-bracket" emphasis="Medium" size="Medium" status="Secondary" />
                 <x-button class="btn-logo-delete" label="Rimuovi logo" leading="fa-trash-can " emphasis="Low" status="Neutral" size="Medium" :style="$model->logo ? '' : 'display:none'" />
@@ -160,12 +170,7 @@
 
 
     <x-card title="Gestione utenti" class="mt-4 position-relative">
-        <x-backoffice.partner.users :model="$model" />
-
-        <x-button class="btn-user-add" status="Secondary" emphasis="Medium" size="Medium" label="Aggiungi utente" leading="fa-plus" />
-        <div class="button-card-absolute">
-            <x-button class="btn-save-users" label="Salva modifiche" leading="fa-save" status="Disabled" />
-        </div>
+        <livewire:partner-users :partner="$model" />
     </x-card>
 
     <x-card title="Fatturazione" sub_title="I campi di fatturazione sono relativi al Partner" class="mt-4 position-relative">
@@ -300,29 +305,27 @@
                 <div class="mt-4">
                     <x-input :model="$model" name="wordpress_endpoint" label="URL sito WordPress" placeholder="https://www.sitodelpartner.it" message="Dominio del sito WordPress su cui è installato il plugin." icon="fa-regular fa-circle-info" />
                 </div>
-
-                <hr class="my-4">
-
-                <div class="mb-2 fw-semibold d-flex align-items-center gap-2">
-                    <span>Plugin WordPress</span>
-                    @if($pluginVersion)
-                        <x-chip label="v{{ $pluginVersion }}" appearance="Resting" />
+                @if($model->wordpress_webhook_secret)
+                    <div class="col-12 col-sm-4 mb-spacing-m mt-spacing-xl">
+                        <div class="text-field" data-mode="textfieldSize-Medium textfieldAppearance-Resting">
+                            <label>Plugin WordPress</label>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <x-button
+                            :href="route('partners.plugin-download', $model)"
+                            label="Scarica plugin WordPress v{{ $pluginVersion }}"
+                            leading="fa-download"
+                            emphasis="Medium"
+                            size="Medium"
+                            status="Secondary"
+                            :disabled="empty($model->token) || empty($model->wordpress_webhook_secret)" />
+                    </div>
+                    @if(empty($model->token) || empty($model->wordpress_webhook_secret))
+                        <x-supporting-text icon="fa-regular fa-circle-info" message="Genera prima la Chiave API e la Chiave segreta webhook: verranno iniettate nel plugin." />
+                    @else
+                        <x-supporting-text icon="fa-regular fa-circle-info" message="Scarica lo zip già preconfigurato con le chiavi del partner. Da caricare su WordPress → Plugin → Aggiungi nuovo → Carica plugin." />
                     @endif
-                </div>
-                <div class="d-flex align-items-center gap-3">
-                    <x-button
-                        :href="route('partners.plugin-download', $model)"
-                        label="Scarica plugin WordPress"
-                        leading="fa-download"
-                        emphasis="Medium"
-                        size="Medium"
-                        status="Secondary"
-                        :disabled="empty($model->token) || empty($model->wordpress_webhook_secret)" />
-                </div>
-                @if(empty($model->token) || empty($model->wordpress_webhook_secret))
-                    <x-supporting-text icon="fa-regular fa-circle-info" message="Genera prima la Chiave API e la Chiave segreta webhook: verranno iniettate nel plugin." />
-                @else
-                    <x-supporting-text icon="fa-regular fa-circle-info" message="Scarica lo zip già preconfigurato con le chiavi del partner. Da caricare su WordPress → Plugin → Aggiungi nuovo → Carica plugin." />
                 @endif
             </div>
 

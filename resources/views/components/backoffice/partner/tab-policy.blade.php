@@ -6,7 +6,7 @@
 <div class="tab-pane fade" id="{{ $panelId }}" role="tabpanel">
 @endif
     <x-card :title="$label" :class="trim('position-relative ' . $cardClass)">
-        <div class="row mb-spacing-m">
+        <div class="row mb-spacing-xl">
             <div class="col-12">
                 <div class="partner-url-copy" data-url="{{ $pageUrl }}">
                     <x-input
@@ -45,8 +45,8 @@
             </div>
 
             @if($type === 'contatti')
-                <div class="row">
-                    <div class="col-12 mt-spacing-l">
+                <div class="row mt-spacing-xl">
+                    <div class="col-12">
                         <x-input :model="$model" leading="fa-envelope" name="email_notify" label="Email" />
                     </div>
                     <div class="col-12 mt-spacing-l">

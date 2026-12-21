@@ -16,6 +16,10 @@ class Require2FA
 {
     public function handle(Request $request, Closure $next): Response
     {
+        if (! config('two_factor.enabled')) {
+            return $next($request);
+        }
+
         $user = Auth::user();
 
         if (! $user || ! $user->two_factor_enforced || $user->hasTwoFactorEnabled()) {

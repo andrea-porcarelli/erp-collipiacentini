@@ -26,6 +26,11 @@ if (isset($value)){
 if (isset($model->{$name})){
     $default = $model->{$name};
 }
+$hasOptionIcons = collect($options)->contains(fn ($o) => !empty($o['icon'] ?? null));
+if ($hasOptionIcons) {
+    $selectedIcon = collect($options)->first(fn ($o) => isset($default) && $default == ($o['id'] ?? null))['icon'] ?? null;
+    $leading = $selectedIcon ?? $leading;
+}
 @endphp
 <div class="text-field" data-mode="textfieldSize-{{ $size }}">
     @isset($label)
@@ -37,13 +42,17 @@ if (isset($model->{$name})){
         @endisset
         <select
             {{ $attributes->whereStartsWith(['wire:', 'x-', '@', ':', 'data-']) }}
+            @if($hasOptionIcons) data-icon-swap @endif
             class="input-miticko {{ $class }}"
             name="{{ $name }}"
             id="{{ $name }}"
         >
             <option value="">Scegli</option>
             @foreach($options as $option)
-                <option @if(isset($default) && $default == $option['id']) selected @endif value="{{ $option['id'] }}">{{ $option['label'] }}</option>
+                <option
+                    @if(isset($default) && $default == $option['id']) selected @endif
+                    @if(!empty($option['icon'] ?? null)) data-icon="{{ $option['icon'] }}" @endif
+                    value="{{ $option['id'] }}">{{ $option['label'] }}</option>
             @endforeach
         </select>
         @isset($trailing)

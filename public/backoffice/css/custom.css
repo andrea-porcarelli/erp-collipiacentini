@@ -122,12 +122,13 @@ a.bt-miticko:hover {
 
 .text-field label{
     color: var(--text-main, #0D0D0D);
-    /* titleSmall */
-    font-family: var(--typography-title-font, "DM Sans"), sans-serif;
-    font-size: var(--typography-title-size-small, 14px);
+
+    /* Title */
+    font-family: var(--typography-web-title-font, "DM Sans"), sans-serif;
+    font-size: var(--size, 14px);
     font-style: normal;
-    font-weight: var(--typography-title-weight-small, 700);
-    line-height: var(--typography-title-lineheight-small, 18px);
+    font-weight: var(--weight, 700);
+    line-height: var(--line-height, 18px); /* 128.571% */
 }
 .text-field .text-field-container {
     display: flex;
@@ -258,6 +259,15 @@ a.bt-miticko:hover {
     .text-field .text-field-container select.input-miticko option::checkmark {
         display: none;
     }
+}
+
+div:has(> .supporting-text) {
+    color: var(--supporting-text-default, #666);
+    font-family: var(--typography-web-body-font, "DM Sans");
+    font-size: var(--size, 14px);
+    font-style: normal;
+    font-weight: var(--weight, 300);
+    line-height: var(--line-height, 16px); /* 114.286% */
 }
 
 .supporting-text {
@@ -941,6 +951,18 @@ span.flatpickr-weekday{
 .swal-modal .swal-button--confirm:hover {
     background: var(--button-resting-foreground);
     color: var(--light-foregroundhover);
+}
+.swal-footer .bt-miticko {
+    min-height: 44px;
+    padding: var(--spacing-m, 12px) var(--spacing-l, 24px);
+    box-sizing: border-box;
+    border: 0;
+}
+.swal-footer .bt-miticko:focus,
+.swal-footer .bt-miticko:focus-visible,
+.swal-footer .bt-miticko:active {
+    outline: none;
+    box-shadow: none;
 }
 .breadcrumb  {
     overflow: hidden;

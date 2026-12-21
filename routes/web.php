@@ -11,7 +11,6 @@ use App\Http\Controllers\Backoffice\OrderInvoiceController;
 use App\Http\Controllers\Backoffice\PartnerConsentController;
 use App\Http\Controllers\Backoffice\PartnerController;
 use App\Http\Controllers\Backoffice\PartnerReportController;
-use App\Http\Controllers\Backoffice\PartnerUserController;
 use App\Http\Controllers\Backoffice\ProductAvailabilityController;
 use App\Http\Controllers\Backoffice\ProductClosedPeriodController;
 use App\Http\Controllers\Backoffice\ProductController;
@@ -266,9 +265,6 @@ Route::domain($adminDomain)
             Route::put('partners/{partner}/translations/{field}', [PartnerController::class, 'saveFieldTranslations'])
                 ->whereIn('field', ['description_short', 'hero_title', 'hero_subtitle', 'contacts_content', 'privacy_policy', 'cookie_policy', 'terms_conditions'])
                 ->name('partners.translations.save');
-            Route::post('partners/{partner}/users', [PartnerUserController::class, 'store'])->name('partners.users.store');
-            Route::put('partners/{partner}/users/{user}', [PartnerUserController::class, 'update'])->name('partners.users.update');
-            Route::delete('partners/{partner}/users/{user}', [PartnerUserController::class, 'destroy'])->name('partners.users.destroy');
             Route::post('partners/{partner}/consents/enable', [PartnerConsentController::class, 'enable'])->name('partners.consents.enable');
             Route::post('partners/{partner}/consents/reorder', [PartnerConsentController::class, 'reorder'])->name('partners.consents.reorder');
             Route::put('partners/{partner}/consents/{consent}/toggle-active', [PartnerConsentController::class, 'toggleActive'])->name('partners.consents.toggleActive');

@@ -98,6 +98,10 @@ class User extends Authenticatable
 
     public function hasTwoFactorEnabled(): bool
     {
+        if (! config('two_factor.enabled')) {
+            return false;
+        }
+
         return ! is_null($this->two_factor_secret) && ! is_null($this->two_factor_confirmed_at);
     }
 }
