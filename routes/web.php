@@ -49,6 +49,12 @@ Route::group(['prefix' => '/', 'middleware' => ['token', 'attribution']], functi
     Route::get('/sitemap-pages.xml', [SitemapController::class, 'pages'])->name('partner.sitemap.pages');
 
     Route::get('/', [BookingController::class, 'index'])->name('booking.index');
+    Route::get('/lang/{lang}', function (string $lang) {
+        if (in_array($lang, \App\Http\Middleware\SetLocale::supported(), true)) {
+            session(['locale' => $lang]);
+        }
+        return redirect()->back();
+    })->name('locale.switch');
     Route::get('/filter-products', [BookingController::class, 'filterProducts']);
     Route::get('/product/{productId}/available-times', [BookingController::class, 'getAvailableTimes']);
     Route::get('/product/{productId}/available-days', [BookingController::class, 'getAvailableDays']);

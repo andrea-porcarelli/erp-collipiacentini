@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it" data-mode="light mode desktop (l) compact white primary">
+<html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -41,6 +41,18 @@
 </head>
 
 <body data-mode="{{ ($partner ?? null)?->css_style ?: 'Miticko' }} {{ ucfirst(($partner ?? null)?->default_layout_mode ?: 'light') }} Desktop White">
+    <script>
+        (function () {
+            const mq = window.matchMedia('(max-width: 575.98px)');
+            const update = () => {
+                const body = document.body;
+                if (!body) return;
+                body.dataset.mode = body.dataset.mode.replace(/\b(Desktop|Mobile)\b/, mq.matches ? 'Mobile' : 'Desktop');
+            };
+            update();
+            mq.addEventListener('change', update);
+        })();
+    </script>
     <x-whitelabel.header />
     @yield('content')
     <x-whitelabel.footer />

@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-    <div class="container mt-5">
+    <div class="container">
         <div class="row w-100">
             <div class="col-12 text-center hero mt-spacing-3xl mb-spacing-3xl">
                 <h1>{{ $partner->contentField('hero_title', app()->getLocale()) ?: __('whitelabel.hero.title', ['partner' => $partner->partner_name]) }}</h1>
@@ -18,7 +18,7 @@
             </aside>
             <div class="col-12 col-sm-9">
                 <x-whitelabel.filters :categories="$categories" />
-                <div class="d-flex mt-3">
+                <div class="d-flex">
                     <div class="col-12 products-list">
                         @if($products->count() === 0)
                             {{ __('whitelabel.products.no_availability') }}
@@ -37,10 +37,18 @@
 
                     <x-card :title="__('whitelabel.sidebar.useful_links_title')" class="card-spacing">
                         <ul class="utils">
-                            <li><a href="{{ $partner->pageUrl('contatti') }}">{{ __('whitelabel.sidebar.contacts') }}</a></li>
-                            <li><a href="{{ $partner->pageUrl('privacy-policy') }}">{{ __('whitelabel.sidebar.privacy_policy') }}</a></li>
-                            <li><a href="{{ $partner->pageUrl('cookie-policy') }}">{{ __('whitelabel.sidebar.cookie_policy') }}</a></li>
-                            <li><a href="{{ $partner->pageUrl('termini-condizioni') }}">{{ __('whitelabel.sidebar.terms_conditions') }}</a></li>
+                            <li>
+                                <x-standalone-link trailing="fa-arrow-up-right-from-square" :label="__('whitelabel.sidebar.contacts')" :href="$partner->pageUrl('contatti') " appearance="Secondary" />
+                            </li>
+                            <li>
+                                <x-standalone-link trailing="fa-arrow-up-right-from-square" :label="__('whitelabel.sidebar.privacy_policy')" :href="$partner->pageUrl('privacy-policy') " appearance="Secondary" />
+                            </li>
+                            <li>
+                                <x-standalone-link trailing="fa-arrow-up-right-from-square" :label="__('whitelabel.sidebar.cookie_policy')" :href="$partner->pageUrl('cookie-policy') " appearance="Secondary" />
+                            </li>
+                            <li>
+                                <x-standalone-link trailing="fa-arrow-up-right-from-square" :label="__('whitelabel.sidebar.terms_conditions')" :href="$partner->pageUrl('termini-condizioni') " appearance="Secondary" />
+                            </li>
                         </ul>
                     </x-card>
                 </div>
@@ -58,7 +66,7 @@
             // Rendi la funzione globale per poterla chiamare da sidebar
             window.load_products = () => {
                 // Leggi il filtro attivo dalla pagina
-                const activeFilterButton = document.querySelector('.btn-filter-products.bt-m-default');
+                const activeFilterButton = document.querySelector('.btn-filter-products[data-mode*="chipAppearance-Active"]');
                 const filter = activeFilterButton ? activeFilterButton.dataset.filter : null;
 
                 // Leggi la data dal campo filter_date
@@ -87,33 +95,32 @@
                     });
             }
 
+            const setChipAppearance = (btn, appearance) => {
+                btn.dataset.mode = btn.dataset.mode.replace(/chipAppearance-\w+/, `chipAppearance-${appearance}`);
+            };
+
             filterButtons.forEach(button => {
-                button.addEventListener('click', function() {
+                button.dataset.selected = button.dataset.mode.includes('chipAppearance-Active') ? 'true' : 'false';
 
-                    // Aggiorna lo stato dei bottoni
+                button.addEventListener('mouseenter', function () {
+                    if (this.dataset.selected === 'true') return;
+                    setChipAppearance(this, 'Hover');
+                });
+
+                button.addEventListener('mouseleave', function () {
+                    if (this.dataset.selected === 'true') return;
+                    setChipAppearance(this, 'Resting');
+                });
+
+                button.addEventListener('click', function () {
                     filterButtons.forEach(btn => {
-                        // Rimuovi le classi di stato attivo
-                        btn.classList.remove('bt-m-default');
-                        btn.classList.add('bt-m-outlined');
-
-                        // Rimuovi l'icona di check se presente
-                        const icon = btn.querySelector('i.fa-check');
-                        if (icon) {
-                            icon.remove();
-                        }
+                        btn.dataset.selected = 'false';
+                        setChipAppearance(btn, 'Resting');
                     });
+                    this.dataset.selected = 'true';
+                    setChipAppearance(this, 'Active');
 
-                    // Aggiungi lo stato attivo al bottone cliccato
-                    this.classList.remove('bt-m-outlined');
-                    this.classList.add('bt-m-default');
-
-                    // Aggiungi l'icona di check
-                    const checkIcon = document.createElement('i');
-                    checkIcon.className = 'fa-solid fa-check';
-                    this.insertBefore(checkIcon, this.firstChild);
-
-                    // Chiamata AJAX per filtrare i prodotti
-                    window.load_products()
+                    window.load_products();
                 });
             });
         });

@@ -6,6 +6,7 @@ use App\Http\Middleware\CartExists;
 use App\Http\Middleware\ForcePasswordChange;
 use App\Http\Middleware\Require2FA;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\Token;
 use App\Http\Middleware\WidgetCors;
 use App\Http\Middleware\WidgetToken;
@@ -35,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             SecurityHeaders::class,
+            SetLocale::class,
         ]);
 
         $middleware->alias([

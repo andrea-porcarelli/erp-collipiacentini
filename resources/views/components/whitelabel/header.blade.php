@@ -1,4 +1,9 @@
-@php($menuPartner = $partner ?? session('partner'))
+@php
+    $menuPartner = $partner ?? session('partner');
+    $locales = config('locales.supported', []);
+    $currentLocale = app()->getLocale();
+    $activeLocale = $locales[$currentLocale] ?? reset($locales);
+@endphp
 <nav class="navbar mt-3">
     <div class="container">
         <div class="navbar-container d-flex justify-content-between w-100 align-items-center">
@@ -24,20 +29,18 @@
             <div class="languages">
                 <div class="dropdown">
                     <button class="btn btn-link align-items-center d-flex gap-2" type="button" id="languageDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <img src="{{ asset('whitelabel/images/languages/ita.png') }}" :title="__('whitelabel.languages.italian')" :alt="__('whitelabel.languages.italian')">
-                        <span>{{ __('whitelabel.languages.it_short') }}</span>
+                        <img src="{{ asset('whitelabel/images/languages/' . $activeLocale['flag']) }}" title="{{ __('whitelabel.languages.' . $activeLocale['label']) }}" alt="{{ __('whitelabel.languages.' . $activeLocale['label']) }}">
+                        <span>{{ __('whitelabel.languages.' . $activeLocale['short']) }}</span>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="languageDropdown">
-                        <li>
-                            <a class="dropdown-item" href="#" data-lang="it">
-                                <img src="{{ asset('whitelabel/images/languages/ita.png') }}" :title="__('whitelabel.languages.italian')" :alt="__('whitelabel.languages.italian')"> {{ __('whitelabel.languages.italian') }}
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="#" data-lang="en">
-                                <img src="{{ asset('whitelabel/images/languages/eng.png') }}" :title="__('whitelabel.languages.english')" :alt="__('whitelabel.languages.english')"> {{ __('whitelabel.languages.english') }}
-                            </a>
-                        </li>
+                    <ul class="dropdown-menu dropdown-menu-end miticko-language" aria-labelledby="languageDropdown">
+                        @foreach($locales as $code => $locale)
+                            <li>
+                                <a class="dropdown-item @if($currentLocale === $code) active @endif" href="{{ route('locale.switch', ['lang' => $code]) }}" data-lang="{{ $code }}">
+                                    <img src="{{ asset('whitelabel/images/languages/' . $locale['flag']) }}" title="{{ __('whitelabel.languages.' . $locale['label']) }}" alt="{{ __('whitelabel.languages.' . $locale['label']) }}">
+                                    <span>{{ __('whitelabel.languages.' . $locale['label']) }}</span>
+                                </a>
+                            </li>
+                        @endforeach
                     </ul>
                 </div>
             </div>

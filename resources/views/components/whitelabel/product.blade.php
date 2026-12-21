@@ -13,7 +13,7 @@
             <img alt="{{ $product->image_alt }}" src="{{ $productImageUrl }}">
         </figure>
         <section>
-            <div class="product-detail mr-spacing-4xl">
+            <div class="product-detail" data-mode="typoTitle-Medium">
                 @if($product->is_available)
                     <x-label appearance="Success">DISPONIBILE</x-label>
                 @else
@@ -28,11 +28,11 @@
                         <x-supporting-text icon="fa-regular fa-clock-three" :message="$product->duration . ' min'" />
                     </div>
                 </div>
-                <div class="description mt-spacing-l">
+                <div class="description mt-spacing-l" data-mode="typoBody-Small">
                     {{ $product->contentField('short_description') }}
                 </div>
             </div>
-            <div class="d-none d-sm-block">
+            <div class="d-none d-sm-block" data-mode="buttoSize-Medium">
                 <div class="price">
                     <b>{{ $product->is_free ? __('whitelabel.products.free') : Utils::price($product->lowest_price_with_commission) }}</b>
                     <x-button
@@ -58,6 +58,7 @@
                 <b>{{ $product->is_free ? __('whitelabel.products.free') : Utils::price($product->lowest_price_with_commission) }}</b>
                 <x-button
                     :label="$product->is_free ? __('whitelabel.products.book') : __('whitelabel.products.buy')"
+                    emphasis="High"
                     :status="$product->is_available ? 'Primary' : 'Disabled'"
                     trailing="fa-ticket-perforated"
                     :href="$product->route"

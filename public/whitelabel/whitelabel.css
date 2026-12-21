@@ -88,9 +88,8 @@ body {
     gap: var(--spacing-s);
     align-self: stretch;
     border-radius: var(--card-border-radius);
-    border: var(--card-border-width) solid var(--card-border);
+    border: var(--card-border-width) solid var(--card-border-radius);
     background: var(--card-background);
-    box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.20);
     margin-bottom: var(--spacing-m);
 }
 .card-miticko .card-header {
@@ -107,12 +106,12 @@ body {
 }
 .card-miticko .card-header h1,
 .card-miticko .card-header h2 {
-    color: var(--text-main, #0D0D0D);
-    font-family: var(--typography-title-font, "DM Sans"), sans-serif;
-    font-size: var(--size, 28px);
+    color: var(--card-title, #0D0D0D);
+    font-family: var(--title-font-type, "DM Sans");
+    font-size: var(--title-font-size, 18px);
     font-style: normal;
-    font-weight: var(--weight, 600);
-    line-height: var(--line-height, 34px); /* 121.429% */
+    font-weight: var(--title-font-weight, 600);
+    line-height: var(--title-font-line-height, 24px); /* 133.333% */
 }
 .card-miticko .card-header h3 {
     color: var(--card-title, #0D0D0D);
@@ -197,7 +196,7 @@ body {
     gap: var(--spacing-m);
     padding: var(--button-paddingtop) var(--button-paddingright) var(--button-paddingbottom) var(--button-paddingleft);
     border-radius: var(--button-corner-radius, 12px);
-    border: var(--button-resting-border-width, 0) solid var(--button-resting-border-color, rgba(255, 255, 255, 0.00));
+    border: 0;
     font-size: var(--button-font-size);
     font-weight: var(--button-font-weight, 600);
     line-height: var(--button-font-line-height, 16px);
@@ -256,17 +255,24 @@ body {
 }
 .bt-chip {
     display: flex;
-    padding: var(--chip-paddingtop, 12px) var(--chip-paddingright, 24px) var(--chip-paddingbottom, 12px) var(--chip-paddingleft, 24px);
+    padding: var(--chip-paddingtop, 10px) var(--chip-paddingright, 22px) var(--chip-paddingbottom, 10px) var(--chip-paddingleft, 22px);
     justify-content: center;
     align-items: center;
     gap: var(--chip-spacing, 4px);
     border-radius: var(--chip-borderradius, 40px);
-    border: var(--chip-borderwidth, 1px) solid var(--secondary-brand, #2A3493);
-    background: var(--secondary-brand, #2A3493);
+    border: 2px solid var(--border-color, transparent);
+    background: var(--background, var(--background-global-paper1, #fff));
+    color: var(--foreground, var(--brand-secondary-brandtext, #2A3493));
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 
     /* Elevation */
     box-shadow: var(--X, 0) var(--Y, 0) var(--Blur, 0) var(--Spread, 0) var(--Color, rgba(255, 255, 255, 0.00));
-
+}
+.bt-chip[data-mode*="chipAppearance-Hover"] {
+    --border-color: transparent;
 }
 .label-miticko {
     width: fit-content;
@@ -304,6 +310,9 @@ body {
     align-items: center;
     gap: var(--spacing-s, 8px);
     align-self: stretch;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 .card-product{
     display: flex;
@@ -312,7 +321,8 @@ body {
     align-items: flex-start;
     gap: var(--spacing-xl, 24px);
     align-self: stretch;
-    margin-bottom: var(--spacing-m, 12px);
+    margin-top: var(--spacing-m, 12px);
+    margin-bottom: 0 !important;
 }
 .card-product-container {
     display: flex;
@@ -347,11 +357,11 @@ body {
 }
 .card-product .card-body section h2 {
     color: var(--text-main, #0D0D0D);
-    font-family: var(--font-font-1, "DM Sans"), sans-serif;
-    font-size: var(--typography-title-size-large, 28px);
+    font-family: var(--typography-web-title-font, "DM Sans");
+    font-size: var(--size, 16px);
     font-style: normal;
-    font-weight: var(--typography-title-weight-large, 600);
-    line-height: var(--typography-title-line-height-large, 34px);
+    font-weight: var(--weight, 600);
+    line-height: var(--line-height, 20px); /* 125% */
 }
 .card-product .card-body .details {
     display: flex;
@@ -361,12 +371,13 @@ body {
 }
 .card-product .card-body .description {
     color: var(--text-secondary, #666);
-    /* ❌ bodyMedium */
-    font-family: var(--typography-web-body-font, "DM Sans"), sans-serif;
-    font-size: var(--typography-body-size-medium, 16px);
+
+    /* Body */
+    font-family: var(--typography-web-body-font, "DM Sans");
+    font-size: var(--size, 14px);
     font-style: normal;
-    font-weight: var(--typography-body-weight-medium, 400);
-    line-height: var(--typography-body-line-height-medium, 22px); /* 137.5% */
+    font-weight: var(--weight, 300);
+    line-height: var(--line-height, 16px); /* 114.286% */
 }
 .card-product .card-body .price {
     min-width: auto;
@@ -639,20 +650,16 @@ body {
     justify-content: center;
     align-items: center;
     gap: var(--chip-spacing, 4px);
-    border-radius: var(--chip-corner-radius, 9999px);
-    border: var(--border-width, 1px) solid var(--border-color, #3948D3);
-    background: var(--background, #FFF);
-
-    /* Elevation */
-    box-shadow: var(--x) var(--y) var(--blur) var(--spread) var(--color);
     color: var(--foreground, #3948D3);
-    /* Label */
-    font-family: var(--typography-label-font, "DM Sans"), sans-serif;
+    font-family: var(--typography-web-label-font, "DM Sans");
     font-size: var(--size, 12px);
     font-style: normal;
     font-weight: var(--weight, 400);
     line-height: var(--line-height, 12px); /* 100% */
-    cursor: pointer;
+    border-radius: var(--chip-corner-radius, 9999px);
+    border: var(--border-width, 1px) solid var(--border-color, #3948D3);
+    background: var(--background, #EAEEFA);
+    box-shadow: var(--x) var(--y) var(--blur) var(--spread) var(--color);
 }
 .icon-button-miticko {
     width: 45px;
@@ -702,4 +709,58 @@ body {
 }
 .mr-spacing-4xl {
     margin-right: var(--spacing-4xl, 16px);
+}
+.miticko-language {
+    border:0;
+    margin-top: 10px !important;
+    padding: var(--dropdown-list-padding, 8px);
+}
+.miticko-language li{
+    display: flex;
+    padding: var(--menu-label-paddingvertical, 8px) var(--menu-label-paddingright, 8px) var(--menu-label-paddingvertical, 8px) var(--menu-label-paddingleft, 12px);
+    align-items: center;
+    gap: var(--menu-label-spacing, 4px);
+    align-self: stretch;
+    color: var(--menu-label-foreground, #0D0D0D);
+    font-family: var(--typography-web-body-font, "DM Sans");
+    font-size: var(--size, 14px);
+    font-style: normal;
+    font-weight: var(--weight, 300);
+    line-height: var(--line-height, 16px); /* 114.286% */
+}
+.miticko-language li a{
+    padding: 0;
+}
+.miticko-language li a:hover{
+    padding: 0;
+    background: var(--background-global-paper1, #FFF);
+}
+.miticko-language li a.active{
+    color: var(--menu-label-foregroundactive, #D24600);
+    background-color: #FFF;
+}
+.miticko-language li a{
+    display: flex;
+    gap: var(--menu-label-spacing, 4px);
+}
+#datePickerModal #datepicker{
+    width: 0 !important;
+}
+
+#datePickerModal .flatpickr-calendar{
+   margin-top: 35px;
+   margin-bottom: 35px;
+}
+
+#datePickerModal .flatpickr-day.flatpickr-disabled{
+    color: var(--text-disabled, #999) !important;
+    text-align: center;
+
+    /* Body */
+    font-family: var(--Typography-web-body-font, "DM Sans") !important;
+    font-size: var(--size, 14px) !important;
+    font-style: normal !important;
+    font-weight: var(--weight, 300) !important;
+    line-height: var(--line-height, 16px) !important;/* 114.286% */
+    text-decoration-line: line-through !important;
 }

@@ -332,7 +332,12 @@ class PartnerController extends CrudController
             abort(500, 'Plugin WordPress non disponibile sul server');
         }
 
-        $tmpPath = tempnam(sys_get_temp_dir(), 'miticko-plugin-').'.zip';
+        $tmpDir = storage_path('app/tmp');
+        if (! is_dir($tmpDir) && ! mkdir($tmpDir, 0755, true) && ! is_dir($tmpDir)) {
+            abort(500, 'Impossibile creare la cartella temporanea');
+        }
+
+        $tmpPath = tempnam($tmpDir, 'miticko-plugin-').'.zip';
         if (! copy($sourcePath, $tmpPath)) {
             abort(500, 'Impossibile preparare il plugin');
         }

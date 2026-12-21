@@ -27,19 +27,6 @@
         width: auto;
     }
 
-    .bt-chip {
-        display: flex;
-        padding: var(--Chip-paddingTop, 12px) var(--Chip-paddingRight, 16px) var(--Chip-paddingBottom, 12px) var(--Chip-paddingLeft, 16px);
-        justify-content: center;
-        align-items: center;
-        gap: var(--Chip-spacing, 4px);
-        border-radius: var(--Chip-borderRadius, 36px);
-        border: var(--Chip-borderWidth, 1px) solid var(--Secondary-Brand, #2A3493);
-        flex-shrink: 0;
-        white-space: nowrap;
-        width: auto;
-        box-shadow: var(--X, 0) var(--Y, 0) var(--Blur, 0) var(--Spread, 0) var(--Color, rgba(255, 255, 255, 0.00));
-    }
     .card-product-container {
          display: flex;
          gap: var(--spacing-m, 8px);
@@ -83,5 +70,21 @@
         font-style: normal;
         font-weight: var(--typography-body-weight-medium, 400);
         line-height: var(--typography-body-lineheight-medium, 22px); /* 137.5% */
+    }
+
+    .card-know-date .card-body {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--spacing-m, 12px);
+    }
+    .card-know-date .card-body > p {
+        flex: 1 1 auto;
+        margin: 0;
+    }
+    .card-know-date .card-body > .btn-open-calendar {
+        flex: 0 0 auto;
+        white-space: nowrap;
     }
 }

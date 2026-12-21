@@ -13,6 +13,7 @@ return [
         'italian' => 'Italiano',
         'english' => 'English',
         'it_short' => 'IT',
+        'en_short' => 'EN',
     ],
 
     // Hero section
@@ -45,6 +46,9 @@ return [
         'know_date_title' => 'Sai già quando verrai?',
         'know_date_subtitle' => 'Visualizza solo le opzioni disponibili per quando verrai',
         'select_date' => 'Seleziona data',
+        'select_date_modal' => 'Seleziona il giorno',
+        'cancel' => 'annulla',
+        'save' => 'Salva',
         'castle_title' => 'Il castello',
         'useful_links_title' => 'Link utili',
         'contacts' => 'Contatti',
