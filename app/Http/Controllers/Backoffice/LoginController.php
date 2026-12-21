@@ -7,11 +7,13 @@ use App\Http\Controllers\Backoffice\Requests\LoginRequest;
 use App\Http\Controllers\Controller;
 use App\Interfaces\UserInterface;
 use App\Models\User;
+use App\Services\TwoFactorService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use Illuminate\View\View;
@@ -20,7 +22,7 @@ class LoginController extends Controller
 {
     protected UserInterface $user;
 
-    public function __construct(UserInterface $user)
+    public function __construct(UserInterface $user, private TwoFactorService $twoFactor)
     {
         $this->user = $user;
     }
@@ -43,7 +45,17 @@ class LoginController extends Controller
             // Se l'utente ha 2FA attiva, non lo loggo direttamente: salvo l'id
             // in sessione e lo mando alla challenge. L'autenticazione vera
             // avviene solo dopo verifica codice TOTP (vedi TwoFactorController::challenge).
+            // Eccezione: se il browser ha un cookie di "dispositivo fidato"
+            // ancora valido per questo utente, saltiamo la challenge.
             if ($user->hasTwoFactorEnabled()) {
+                $trustedToken = $request->cookie(TwoFactorService::TRUSTED_DEVICE_COOKIE);
+                if ($trustedToken && $this->twoFactor->isDeviceTrusted($user, $trustedToken)) {
+                    Auth::login($user);
+                    $request->session()->regenerate();
+
+                    return response()->json(['response' => 'ok', 'url' => redirect()->getIntendedUrl() ?? '/index']);
+                }
+
                 Session::put('two_factor:login.id', $user->id);
 
                 return response()->json([

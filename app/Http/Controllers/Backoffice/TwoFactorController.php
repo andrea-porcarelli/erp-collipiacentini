@@ -117,6 +117,8 @@ class TwoFactorController extends Controller
             'two_factor_confirmed_at' => null,
         ])->save();
 
+        $this->service->revokeTrustedDevices($user);
+
         return response()->json(['response' => 'ok']);
     }
 
@@ -138,6 +140,7 @@ class TwoFactorController extends Controller
         $request->validate([
             'code' => ['nullable', 'string', 'regex:/^\d{6}$/'],
             'recovery_code' => ['nullable', 'string', 'min:6', 'max:32'],
+            'remember_device' => ['nullable', 'boolean'],
         ], [
             'code.regex' => 'Il codice deve essere di 6 cifre.',
         ]);
@@ -175,10 +178,27 @@ class TwoFactorController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return response()->json([
+        $response = response()->json([
             'response' => 'ok',
             'url' => Session::pull('url.intended') ?? route('dashboard'),
         ]);
+
+        if ($request->boolean('remember_device')) {
+            $token = $this->service->trustDevice($user, $request);
+            $response->cookie(
+                TwoFactorService::TRUSTED_DEVICE_COOKIE,
+                $token,
+                60 * 24 * TwoFactorService::TRUSTED_DEVICE_DAYS,
+                '/',
+                null,
+                $request->isSecure(),
+                true,
+                false,
+                'Lax',
+            );
+        }
+
+        return $response;
     }
 
     /**
@@ -196,6 +216,8 @@ class TwoFactorController extends Controller
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ])->save();
+
+        $this->service->revokeTrustedDevices($user);
 
         return response()->json(['response' => 'ok']);
     }

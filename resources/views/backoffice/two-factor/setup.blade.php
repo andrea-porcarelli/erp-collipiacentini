@@ -36,7 +36,10 @@
                                 </div>
 
                                 <form class="form-two-factor-enable col-12 mt-spacing-2xl">
-                                    <x-input leading="fa-mobile-screen" name="code" type="text" placeholder="Codice a 6 cifre" autocomplete="one-time-code" inputmode="numeric" maxlength="6" message="" />
+                                    <div id="code-field">
+                                        <x-input leading="fa-mobile-screen" name="code" type="text" placeholder="Codice a 6 cifre" autocomplete="one-time-code" inputmode="numeric" maxlength="6" message="" />
+                                    </div>
+                                    <p id="enable-feedback" class="text-small text-center mt-spacing-m mb-0" style="color:#d32f2f; display:none;"></p>
                                     <div class="mt-spacing-l">
                                         <x-button label="Attiva" class="w-100 btn-two-factor-enable" emphasis="High"/>
                                     </div>
@@ -52,13 +55,32 @@
     <script type="module">
         import App from '/backoffice/js/app.js';
 
+        const feedback = document.getElementById('enable-feedback');
+        const codeContainer = () => document.querySelector('#code-field .text-field-container');
+
+        const showError = (msg) => {
+            feedback.textContent = msg;
+            feedback.style.display = '';
+            codeContainer()?.classList.add('is-invalid');
+        };
+
+        const clearError = () => {
+            feedback.textContent = '';
+            feedback.style.display = 'none';
+            codeContainer()?.classList.remove('is-invalid');
+        };
+
         document.addEventListener('click', (e) => {
             if (!e.target.closest('.btn-two-factor-enable')) return;
             e.preventDefault();
+            clearError();
             const code = document.querySelector('.form-two-factor-enable [name="code"]').value;
             App.ajax({ path: '/two-factor/enable', method: 'post', data: { code } })
                 .then(r => { location.href = r.url; })
-                .catch(errors => App.renderErrors(errors, jQuery('.form-two-factor-enable')));
+                .catch(errors => {
+                    const payload = errors?.responseJSON ?? {};
+                    showError(payload.message || 'Codice non valido. Riprova.');
+                });
         });
     </script>
 @endsection

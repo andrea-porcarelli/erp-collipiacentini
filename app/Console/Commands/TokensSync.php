@@ -33,7 +33,7 @@ class TokensSync extends Command
         $default = $this->option('default');
 
         if (! isset($blocks[$mode])) {
-            $this->error("Blocco [data-mode*=\"{$mode}\"] non trovato nel CSS sorgente.");
+            $this->error("Blocco [data-mode=\"{$mode}\"] non trovato nel CSS sorgente.");
 
             return self::FAILURE;
         }
@@ -41,7 +41,7 @@ class TokensSync extends Command
         $brandsOut = [];
         foreach ($brands as $brand) {
             if (! isset($blocks[$brand])) {
-                $this->warn("Blocco [data-mode*=\"{$brand}\"] non trovato, brand saltato.");
+                $this->warn("Blocco [data-mode=\"{$brand}\"] non trovato, brand saltato.");
 
                 continue;
             }
@@ -91,7 +91,7 @@ class TokensSync extends Command
     }
 
     /**
-     * Estrae i blocchi [data-mode*="X"] { --name: value; … } come dizionari.
+     * Estrae i blocchi [data-mode="X"] / [data-mode*="X"] { --name: value; … } come dizionari.
      *
      * @return array<string, array<string, string>>
      */
@@ -99,7 +99,9 @@ class TokensSync extends Command
     {
         $blocks = [];
 
-        if (! preg_match_all('/\[data-mode\*="([^"]+)"\]\s*\{([^}]*)\}/s', $css, $matches, PREG_SET_ORDER)) {
+        // Figma esporta sia `[data-mode*="X"]` (vecchio) sia `[data-mode="X"]` (nuovo),
+        // a seconda della versione del plugin: accettiamo entrambi.
+        if (! preg_match_all('/\[data-mode\*?="([^"]+)"\]\s*\{([^}]*)\}/s', $css, $matches, PREG_SET_ORDER)) {
             return $blocks;
         }
 

@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\TwoFactorTrustedDevice;
 use App\Models\User;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
 
@@ -17,6 +19,10 @@ use PragmaRX\Google2FA\Google2FA;
  */
 class TwoFactorService
 {
+    public const TRUSTED_DEVICE_COOKIE = 'trusted_device_2fa';
+
+    public const TRUSTED_DEVICE_DAYS = 15;
+
     public function __construct(private Google2FA $engine) {}
 
     public function generateSecret(): string
@@ -46,7 +52,10 @@ class TwoFactorService
 
     public function verify(string $secret, string $code): bool
     {
-        return $this->engine->verifyKey($secret, $code);
+        // window=2 tollera ±60s di clock skew fra server e authenticator app
+        // (default della libreria è 1 ⇒ ±30s, troppo stretto se l'orologio del
+        // server drifta o se l'utente digita lento ed il TOTP scade nel mezzo).
+        return $this->engine->verifyKey($secret, $code, 2);
     }
 
     /**
@@ -78,5 +87,52 @@ class TwoFactorService
         return collect(range(1, $count))
             ->map(fn () => strtoupper(Str::random(10)))
             ->all();
+    }
+
+    /**
+     * Registra il dispositivo come fidato per 15 giorni. Il token in chiaro
+     * finisce nel cookie HttpOnly del client; il DB tiene solo l'hash sha256
+     * per evitare che un dump esponga token utilizzabili.
+     */
+    public function trustDevice(User $user, Request $request): string
+    {
+        $token = Str::random(64);
+
+        TwoFactorTrustedDevice::create([
+            'user_id' => $user->id,
+            'token_hash' => hash('sha256', $token),
+            'user_agent' => Str::limit((string) $request->userAgent(), 255, ''),
+            'ip' => $request->ip(),
+            'last_used_at' => now(),
+            'expires_at' => now()->addDays(self::TRUSTED_DEVICE_DAYS),
+        ]);
+
+        return $token;
+    }
+
+    /**
+     * Verifica un token ricevuto dal cookie: deve appartenere all'utente,
+     * non essere scaduto. Se matcha aggiorna last_used_at e ritorna true.
+     */
+    public function isDeviceTrusted(User $user, string $token): bool
+    {
+        $device = TwoFactorTrustedDevice::query()
+            ->where('user_id', $user->id)
+            ->where('token_hash', hash('sha256', $token))
+            ->where('expires_at', '>', now())
+            ->first();
+
+        if (! $device) {
+            return false;
+        }
+
+        $device->forceFill(['last_used_at' => now()])->save();
+
+        return true;
+    }
+
+    public function revokeTrustedDevices(User $user): void
+    {
+        TwoFactorTrustedDevice::where('user_id', $user->id)->delete();
     }
 }

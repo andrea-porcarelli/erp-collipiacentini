@@ -1,5 +1,5 @@
 /* Figma Variables Export */
-/* Generated on 2026-11-02T16:48:09.115Z */
+/* Generated on 2026-12-20T14:29:34.973Z */
 /* All Modes */
 
 /* Mode: CB */
@@ -10,7 +10,7 @@
   --background-dark-global-paper1: var(--colors-primitives-grey-scale-black-90);
   --background-dark-global-paper2: var(--colors-primitives-grey-scale-black-85);
   --background-dark-global-paper3: var(--colors-primitives-grey-scale-black-80);
-  --background-light-be-background: #f2f3f7;
+  --background-light-be-background: #f7f7f7;
   --background-light-global-background: #f7f2f2;
   --background-light-global-overlay: #00000066;
   --background-light-global-paper1: var(--colors-primitives-grey-scale-black-0);
@@ -496,7 +496,7 @@
   --background-dark-global-paper1: var(--colors-primitives-grey-scale-black-90);
   --background-dark-global-paper2: var(--colors-primitives-grey-scale-black-85);
   --background-dark-global-paper3: var(--colors-primitives-grey-scale-black-80);
-  --background-light-be-background: #f2f3f7;
+  --background-light-be-background: #f9f9f9;
   --background-light-global-background: #f2f7f3;
   --background-light-global-overlay: #00000066;
   --background-light-global-paper1: var(--colors-primitives-grey-scale-black-0);
@@ -982,7 +982,7 @@
   --background-dark-global-paper1: var(--colors-primitives-grey-scale-black-90);
   --background-dark-global-paper2: var(--colors-primitives-grey-scale-black-85);
   --background-dark-global-paper3: var(--colors-primitives-grey-scale-black-80);
-  --background-light-be-background: #f2f3f7;
+  --background-light-be-background: #f7f9fb;
   --background-light-global-background: #f2f2f7;
   --background-light-global-overlay: #00000066;
   --background-light-global-paper1: var(--colors-primitives-grey-scale-black-0);
@@ -1468,7 +1468,7 @@
   --background-dark-global-paper1: var(--colors-primitives-grey-scale-black-90);
   --background-dark-global-paper2: var(--colors-primitives-grey-scale-black-85);
   --background-dark-global-paper3: var(--colors-primitives-grey-scale-black-80);
-  --background-light-be-background: #f2f3f7;
+  --background-light-be-background: #f7f7f7;
   --background-light-global-background: #f7f2f7;
   --background-light-global-overlay: #00000066;
   --background-light-global-paper1: var(--colors-primitives-grey-scale-black-0);
@@ -1954,7 +1954,7 @@
   --background-dark-global-paper1: var(--colors-primitives-grey-scale-black-90);
   --background-dark-global-paper2: var(--colors-primitives-grey-scale-black-85);
   --background-dark-global-paper3: var(--colors-primitives-grey-scale-black-80);
-  --background-light-be-background: #f2f3f7;
+  --background-light-be-background: #f7f7f7;
   --background-light-global-background: #f7f4f2;
   --background-light-global-overlay: #00000066;
   --background-light-global-paper1: var(--colors-primitives-grey-scale-black-0);
@@ -3384,7 +3384,7 @@
   --wl---page-padding-bottom: var(--spacing-l---desktop);
   --wl---page-padding-left: var(--spacing-0---desktop);
   --wl---page-padding-right: var(--spacing-0---desktop);
-  --wl---page-padding-top: var(--spacing-2xl---desktop);
+  --wl---page-padding-top: var(--spacing-s---desktop);
   --device: "Desktop";
   --dropdown-item-font: var(--typography-font-2);
   --dropdownstatus-font: var(--typography-font-2);
@@ -4978,7 +4978,7 @@
   --background-dark-global-paper1: var(--colors-primitives-grey-scale-black-95);
   --background-dark-global-paper2: var(--colors-primitives-grey-scale-black-90);
   --background-dark-global-paper3: var(--colors-primitives-grey-scale-black-85);
-  --background-light-be-background: #f2f3f7;
+  --background-light-be-background: #f7f7f7;
   --background-light-global-background: #f7f4f2;
   --background-light-global-overlay: #00000066;
   --background-light-global-paper1: var(--colors-primitives-grey-scale-black-0);
