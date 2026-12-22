@@ -2,7 +2,7 @@
     $menuPartner = $partner ?? session('partner');
     $locales = config('locales.supported', []);
     $currentLocale = app()->getLocale();
-    $activeLocale = $locales[$currentLocale] ?? reset($locales);
+    $activeLocale = $locales[$currentLocale] ?? (!empty($locales) ? reset($locales) : null);
 @endphp
 <nav class="navbar mt-3">
     <div class="container">
@@ -26,24 +26,26 @@
                     <img src="{{ asset('storage/' . Utils::partner_path()) }}" title="{{$partner->partner_name ?? ''}}" />
                 </a>
             </div>
-            <div class="languages">
-                <div class="dropdown">
-                    <button class="btn btn-link align-items-center d-flex gap-2" type="button" id="languageDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <img src="{{ asset('whitelabel/images/languages/' . $activeLocale['flag']) }}" title="{{ __('whitelabel.languages.' . $activeLocale['label']) }}" alt="{{ __('whitelabel.languages.' . $activeLocale['label']) }}">
-                        <span>{{ __('whitelabel.languages.' . $activeLocale['short']) }}</span>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end miticko-language" aria-labelledby="languageDropdown">
-                        @foreach($locales as $code => $locale)
-                            <li>
-                                <a class="dropdown-item @if($currentLocale === $code) active @endif" href="{{ route('locale.switch', ['lang' => $code]) }}" data-lang="{{ $code }}">
-                                    <img src="{{ asset('whitelabel/images/languages/' . $locale['flag']) }}" title="{{ __('whitelabel.languages.' . $locale['label']) }}" alt="{{ __('whitelabel.languages.' . $locale['label']) }}">
-                                    <span>{{ __('whitelabel.languages.' . $locale['label']) }}</span>
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
+            @if($activeLocale)
+                <div class="languages">
+                    <div class="dropdown">
+                        <button class="btn btn-link align-items-center d-flex gap-2" type="button" id="languageDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="{{ asset('whitelabel/images/languages/' . $activeLocale['flag']) }}" title="{{ __('whitelabel.languages.' . $activeLocale['label']) }}" alt="{{ __('whitelabel.languages.' . $activeLocale['label']) }}">
+                            <span>{{ __('whitelabel.languages.' . $activeLocale['short']) }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end miticko-language" aria-labelledby="languageDropdown">
+                            @foreach($locales as $code => $locale)
+                                <li>
+                                    <a class="dropdown-item @if($currentLocale === $code) active @endif" href="{{ route('locale.switch', ['lang' => $code]) }}" data-lang="{{ $code }}">
+                                        <img src="{{ asset('whitelabel/images/languages/' . $locale['flag']) }}" title="{{ __('whitelabel.languages.' . $locale['label']) }}" alt="{{ __('whitelabel.languages.' . $locale['label']) }}">
+                                        <span>{{ __('whitelabel.languages.' . $locale['label']) }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                 </div>
-            </div>
+            @endif
         </div>
     </div>
 </nav>
