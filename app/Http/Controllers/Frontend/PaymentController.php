@@ -197,7 +197,7 @@ class PaymentController extends Controller
         }
 
         $order = Order::where('order_number', $orderNumber)
-            ->with(['orderProducts.product', 'partner'])
+            ->with(['orderProducts.product.partner', 'orderProducts.items.variant', 'partner'])
             ->firstOrFail();
 
         $partner = $order->partner;

@@ -12,9 +12,9 @@
         @if($id) id="{{ $id }}" @endif
         @if($disabled) aria-disabled="true" onclick="return false;" @endif
     >
-        @isset($icon)
-            <i class="{{ $icon }}"></i>
-        @endisset
+        @if(!is_null($icon))
+            <i class="supporting-text-icon {{ $icon }}"></i>
+        @endif
         {{ $message }}
     </div>
 </div>

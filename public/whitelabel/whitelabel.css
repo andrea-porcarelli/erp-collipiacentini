@@ -123,6 +123,12 @@ body {
 }
 .card-miticko .card-header p {
     margin: 0;
+    color: var(--card-subtitle, #666);
+    font-family: var(--subtitle-font-type, "DM Sans");
+    font-size: var(--subtitle-font-size, 16px);
+    font-style: normal;
+    font-weight: var(--subtitle-font-weight, 400);
+    line-height: var(--subtitle-font-line-height, 22px); /* 137.5% */
 }
 
 .card-miticko .card-body {
@@ -196,7 +202,7 @@ body {
     gap: var(--spacing-m);
     padding: var(--button-paddingtop) var(--button-paddingright) var(--button-paddingbottom) var(--button-paddingleft);
     border-radius: var(--button-corner-radius, 12px);
-    border: 0;
+    border: var(--button-resting-border-width, 0) solid var(--button-resting-border-color, #D24600);
     font-size: var(--button-font-size);
     font-weight: var(--button-font-weight, 600);
     line-height: var(--button-font-line-height, 16px);
@@ -428,13 +434,13 @@ body {
 
 .flatpickr-day.today {
     border-radius: var(--border-radius-0, 0) !important;
-    background: var(--background-global-paper2, #FAFAFA) !important;
+    background: var(--brand-secondary-brandlight, #EAEEFA) !important;
     border: none !important;
     color: var(--brand-secondary-brand, #3948D3) !important;
     text-align: center !important;
 
     /* Title */
-    font-family: var(--typography-title-font, "DM Sans");
+    font-family: var(--typography-web-title-font, "DM Sans"), sans-serif;
     font-size: var(--size, 14px);
     font-style: normal;
     font-weight: var(--weight, 700);
@@ -456,7 +462,7 @@ body {
     border-color: var(--primary-onbrandlight);
 }
 .button-progress {
-    margin-top: var(--spacing-3xl, 48px);
+    margin-top: var(--spacing-2xl, 48px);
 }
 
 .button-progress .bt-miticko {
@@ -763,4 +769,92 @@ body {
     font-weight: var(--weight, 300) !important;
     line-height: var(--line-height, 16px) !important;/* 114.286% */
     text-decoration-line: line-through !important;
+}
+.supporting-text-icon {
+    min-width: 30px;
+    width: 30px;
+    display: inline-block;
+}
+
+#faq-accordion .accordion-button::after {
+    background-image: none;
+    content: "+";
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-main, #0D0D0D);
+    transition: none;
+    transform: none;
+}
+
+#faq-accordion .accordion-button:not(.collapsed)::after {
+    content: "\2212";
+    transform: none;
+}
+.service-category {
+    color: var(--text-main, #0D0D0D);
+
+    /* Title */
+    font-family: var(--typography-web-title-font, "DM Sans"),sans-serif;
+    font-size: var(--size, 14px);
+    font-style: normal;
+    font-weight: var(--weight, 700);
+    line-height: var(--line-height, 18px); /* 128.571% */
+}
+.product-service {
+    gap: var(--spacing-s, 8px);
+    margin-bottom: var(--spacing-m, 12px);
+}
+.product-service span {
+    color: var(--text-main, #0D0D0D);
+    /* Body */
+    font-family: var(--typography-web-body-font, "DM Sans");
+    font-size: var(--size, 14px);
+    font-style: normal;
+    font-weight: var(--weight, 300);
+    line-height: var(--line-height, 16px); /* 114.286% */
+}
+.accordion-button:not(.collapsed) {
+    color: var(--text-main, #0D0D0D);
+
+    background-color: #FFF;
+    box-shadow: none;
+}
+.accordion-button:focus {
+    border:0;
+    box-shadow: none;
+}
+.accordion-item:first-of-type .accordion-button {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+.accordion-item .accordion-button {
+    color: var(--text-main, #0D0D0D);
+
+    /* ❌ titleSmall */
+    font-family: var(--font-font-1, "DM Sans");
+    font-size: var(--typography-title-size-small, 14px);
+    font-style: normal;
+    font-weight: var(--typography-title-weight-small, 700);
+    line-height: var(--typography-title-line-height-small, 18px); /* 128.571% */
+}
+.accordion-item .accordion-body {
+    color: var(--text-main, #0D0D0D);
+
+    /* ❌ bodySmall */
+    font-family: var(--font-font-2, "DM Sans");
+    font-size: var(--typography-title-size-small, 14px);
+    font-style: normal;
+    font-weight: var(--typography-title-weight-small, 700);
+    line-height: var(--typography-title-line-height-small, 18px); /* 128.571% */
+}
+
+.supporting-text.danger,
+.supporting-text.danger i {
+    color: var(--supporting-text-default, #C00);
 }

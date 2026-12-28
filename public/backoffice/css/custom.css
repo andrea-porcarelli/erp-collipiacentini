@@ -193,7 +193,7 @@ a.bt-miticko:hover {
 }
 .supporting-text.danger,
 .supporting-text.danger i {
-    color: var(--border-error, #D32F2F);
+    color: var(--supporting-text-default, #C00);
 }
 .text-field .text-field-container:has(input:disabled) {
     background: var(--text-field-backgrounddisabled, #F2F2F2);

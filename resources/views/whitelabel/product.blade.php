@@ -11,8 +11,16 @@
                 <x-whitelabel.sidebar :partner="$partner" :date="false" />
             </aside>
             <div class="col-12 col-sm-9">
-                <x-card :pre_title="$product->partner?->partner_name" :title="$product->contentField('long_title')" class="product-card" h1="true" leading="fa-shield-check">
-                    {!! clean($product->product_tags, 'wysiwyg') !!}
+                <x-card
+                    :pre_title="$product->partner?->partner_name"
+                    :title="$product->contentField('long_title')"
+                    class="product-card"
+                    h1="true"
+                    leading="fa-shield-check"
+                    leading_style="fa-solid"
+                    cardTitle="Large"
+                >
+                    {!! $product->product_tags !!}
                     @if(! $product->is_available)
                         <div class="product-unavailable" role="status" aria-live="polite">
                             <div class="product-unavailable-icon">
@@ -44,26 +52,27 @@
                         </div>
                     @endif
                 </x-card>
-                <x-card title="Galleria" class="product-card" h2="true" leading="fa-shield-check">
+                <x-card
+                    title="Galleria"
+                    class="product-card"
+                    h2="true"
+                    leading="fa-shield-check"
+                    cardTitle="Large"
+                >
                     @livewire('product-gallery', ['product' => $product])
-                </x-card>
-                <x-card title="Descrizione" class="product-card" h2="true" leading="fa-shield-check">
-                    <div class="product-description">
-                        {!! clean($product->description, 'wysiwyg') !!}
-                    </div>
                 </x-card>
                 @if($product->features->count() > 0)
                     @php($grouped = $product->features->groupBy('category'))
-                    <x-card title="Caratteristiche dell'esperienza" class="product-card" h2="true" leading="fa-shield-check">
+                    <x-card title="Servizi disponibili" class="product-card" h2="true" leading="fa-shield-check">
                         <div class="row">
                             @foreach(\App\Models\ProductFeature::CATEGORIES as $category => $categoryLabel)
                                 @if(isset($grouped[$category]))
-                                    <div class="col-12 col-sm-6 mb-3">
-                                        <h6 class="text-uppercase small text-secondary mb-2">{{ $categoryLabel }}</h6>
+                                    <div class="col-12 mb-3" >
+                                        <h6 class="mb-spacing-l service-category" data-mode="typoTitle-Small">{{ $categoryLabel }}</h6>
                                         <ul class="list-unstyled mb-0">
                                             @foreach($grouped[$category]->sortBy('sort_order') as $feature)
-                                                <li class="d-flex align-items-center gap-2 py-1">
-                                                    <i class="fa-solid {{ $feature->icon ?? 'fa-check' }} text-success"></i>
+                                                <li class="d-flex align-items-center product-service" data-mode="typoBody-Small">
+                                                    <i class="fa-solid {{ $feature->icon ?? 'fa-check' }}"></i>
                                                     <span>{{ $feature->translated_label }}</span>
                                                 </li>
                                             @endforeach
@@ -74,8 +83,14 @@
                         </div>
                     </x-card>
                 @endif
+
+                <x-card title="Descrizione" class="product-card" h2="true" leading="fa-shield-check" cardTitle="Large">
+                    <div class="product-description">
+                        {!! clean($product->description, 'wysiwyg') !!}
+                    </div>
+                </x-card>
                 @if($product->relatedProducts->count() > 0)
-                    <x-card title="Prodotti correlati" class="product-card" h2="true" leading="fa-shield-check">
+                    <x-card title="Altri prodotti" class="product-card" h2="true" leading="fa-shield-check" cardTitle="Large">
                         <ul class="list-unstyled mb-0">
                             @foreach($product->relatedProducts as $related)
                                 <li class="border-bottom py-2">
@@ -88,7 +103,7 @@
                     </x-card>
                 @endif
                 @if($product->faqs->count() > 0)
-                    <x-card title="Domande frequenti" class="product-card" h2="true" leading="fa-shield-check">
+                    <x-card title="Domande frequenti" class="product-card" h2="true" leading="fa-shield-check" cardTitle="Large">
                         <div class="accordion" id="faq-accordion">
                             @foreach($product->faqs as $faq)
                                 <div class="accordion-item border-0 border-bottom">
@@ -103,7 +118,7 @@
                                         </button>
                                     </h2>
                                     <div id="faq-{{ $faq->id }}" class="accordion-collapse collapse" data-bs-parent="#faq-accordion">
-                                        <div class="accordion-body px-0 text-secondary">
+                                        <div class="accordion-body">
                                             {!! clean(nl2br($faq->contentField('answer')), 'wysiwyg') !!}
                                         </div>
                                     </div>
@@ -328,9 +343,10 @@
     }
 
     .time-slot.selected {
-        border-color: var(--primary-main, #007bff);
-        background-color: var(--primary-main, #007bff);
-        color: white;
+        border-radius: var(--border-radius-s, 8px);
+        background: var(--brand-secondary-brand, #3948D3);
+        color: var(--brand-secondary-onbrand, #FFF);
+
     }
     .flatpickr-day.selected {
         border-radius: var(--border-radius-xs, 4px);
@@ -353,6 +369,10 @@
         font-weight: var(--weight, 600);
         line-height: var(--line-height, 20px); /* 125% */
     }
+    .time-slot.selected .time {
+
+        color: var(--brand-secondary-onbrand, #FFF) !important;
+    }
 
     .time-slot .availability {
         color: var(--text-disabled, #999);
@@ -371,7 +391,12 @@
     }
 
     .time-slot.selected .availability {
-        color: white;
+        color: var(--brand-secondary-onbrand, #FFF) !important;
+
+    }
+    .time-slot.selected .availability {
+        color: var(--brand-secondary-onbrand, #FFF) !important;
+
     }
 
     .time-slot.disabled {
@@ -397,6 +422,22 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: wrap;
+        row-gap: 4px;
+    }
+
+    .quantity-control .variant-remaining {
+        flex-basis: 100%;
+        text-align: right;
+        color: var(--error, #DC3545);
+        font-family: var(--typography-web-body-font, "DM Sans"), sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 18px;
+    }
+
+    .quantity-control .variant-remaining:empty {
+        display: none;
     }
 
     .quantity-control .label {
@@ -426,8 +467,9 @@
     }
 
     .quantity-control .btn-quantity:hover:not(:disabled) {
-        border-color: var(--secondary-brand, #2A3493);
-        background-color: var(--secondary-brand, #2A3493);
+        border-radius: var(--corner-radius, 12px);
+        border: var(--button-hover-border-width, 0) solid var(--button-hover-border-color, rgba(255, 255, 255, 0.00));
+        background: var(--button-hover-background, #C6D1F2);
         color: white;
     }
 
@@ -473,11 +515,19 @@
         border-radius: var(--corner-radius-m, 12px);
         background: var(--background-global-paper2, #FAFAFA);
         display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .total-info .total-row {
+        display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 12px;
     }
 
-    .total-info .label {
+    .total-info .total-row .label,
+    .total-info .total-row .amount {
         color: var(--text-secondary, #666);
 
         /* Title */
@@ -488,15 +538,30 @@
         line-height: var(--line-height, 30px); /* 125% */
     }
 
-    .total-info .amount {
-        color: var(--text-secondary, #666);
+    .total-info.has-tickets .total-row .label,
+    .total-info.has-tickets .total-row .amount {
+        color: var(--text-main, #0D0D0D);
+    }
 
-        /* Title */
-        font-family: var(--typography-web-title-font, "DM Sans"), sans-serif;
-        font-size: var(--size, 24px);
-        font-style: normal;
-        font-weight: var(--weight, 600);
-        line-height: var(--line-height, 30px); /* 125% */
+    .total-info .total-summary {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .total-info .total-summary:empty {
+        display: none;
+    }
+
+    .total-info .total-summary .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        color: var(--text-secondary, #666);
+        font-family: var(--typography-web-body-font, "DM Sans"), sans-serif;
+        font-size: 16px;
+        line-height: 22px;
     }
 
     /* Banner "prodotto non prenotabile" */
@@ -603,8 +668,22 @@
         font-weight: var(--weight, 700);
         line-height: var(--line-height, 18px); /* 128.571% */
     }
-    .flatpickr-months .flatpickr-prev-month, .flatpickr-months .flatpickr-next-month {
-        fill: var(--button-resting-foreground, #FFF);
+    .flatpickr-months .flatpickr-prev-month,
+    .flatpickr-months .flatpickr-next-month {
+        color: var(--text-main, #0D0D0D);
+        opacity: 1;
+    }
+    .flatpickr-months .flatpickr-prev-month svg,
+    .flatpickr-months .flatpickr-next-month svg,
+    .flatpickr-months .flatpickr-prev-month svg path,
+    .flatpickr-months .flatpickr-next-month svg path {
+        fill: var(--text-main, #0D0D0D) !important;
+    }
+    .flatpickr-months .flatpickr-prev-month:hover svg,
+    .flatpickr-months .flatpickr-next-month:hover svg,
+    .flatpickr-months .flatpickr-prev-month:hover svg path,
+    .flatpickr-months .flatpickr-next-month:hover svg path {
+        fill: var(--secondary-brand, #2A3493) !important;
     }
 
 </style>
@@ -612,6 +691,22 @@
     document.addEventListener('DOMContentLoaded', function() {
         // Prodotto non prenotabile: niente calendario da inizializzare.
         if (!document.getElementById('calendar')) return;
+
+        // Modalità "Modifica dal carrello": precompila data/orario/visitatori e salta agli step.
+        const editMode = (() => {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('edit') !== '1') return null;
+            const variants = {};
+            params.forEach((value, key) => {
+                const m = key.match(/^variants\[(\d+)\]$/);
+                if (m) variants[m[1]] = parseInt(value, 10) || 0;
+            });
+            return {
+                date: params.get('date'),
+                time: params.get('time'),
+                variants,
+            };
+        })();
 
         // Configurazione italiana
         const Italian = {
@@ -633,6 +728,11 @@
             toggleTitle: "Clicca per cambiare"
         };
 
+        const todayStr = flatpickr.formatDate(new Date(), "Y-m-d");
+        const firstAvailable = availableDates
+            .filter(d => d >= todayStr)
+            .sort()[0];
+
         const fp = flatpickr("#calendar", {
             inline: true,
             locale: Italian,
@@ -641,6 +741,7 @@
             static: true,
             disableMobile: true,
             enable: availableDates.length > 0 ? availableDates : [],
+            defaultDate: firstAvailable || null,
             onChange: function(selectedDates, dateStr, instance) {
                 console.log('Data selezionata:', dateStr);
                 loadAvailableTimes(dateStr);
@@ -656,15 +757,18 @@
                     dayContainer.style.maxWidth = '';
                 }
 
-                // Salta al mese della prima data disponibile (>= oggi)
-                if (availableDates.length > 0) {
-                    const todayStr = instance.formatDate(new Date(), "Y-m-d");
-                    const firstAvailable = availableDates
-                        .filter(d => d >= todayStr)
-                        .sort()[0];
-                    if (firstAvailable) {
-                        instance.jumpToDate(firstAvailable);
-                    }
+                // defaultDate posiziona il mese ma seleziona anche la data:
+                // togliamo la selezione lasciando il mese visualizzato.
+                if (firstAvailable) {
+                    instance.clear(false);
+                    instance.jumpToDate(firstAvailable);
+                }
+
+                // Edit dal carrello: salta direttamente agli orari della data memorizzata.
+                if (editMode && editMode.date) {
+                    const d = editMode.date;
+                    editMode.date = null;
+                    loadAvailableTimes(d);
                 }
             }
         });
@@ -744,13 +848,14 @@
             });
         }
 
-        // Funzione per formattare la data in italiano (es: "14 Gen")
+        // Funzione per formattare la data in italiano (es: "14 Gen 26")
         function formatDateItalian(dateStr) {
             const months = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
             const date = new Date(dateStr);
             const day = date.getDate();
             const month = months[date.getMonth()];
-            return `${day} ${month}`;
+            const year = String(date.getFullYear()).slice(-2);
+            return `${day} ${month} ${year}`;
         }
 
         // Funzione per caricare gli orari disponibili
@@ -828,6 +933,15 @@
                         // Aggiorna il bottone Orario: da disabled a secondary outlined
                         btnTime.setAttribute('data-mode', 'buttonSize-Small buttonEmphasis-MediumLow  buttonAppearance-Primary');
                         btnTime.removeAttribute('disabled');
+
+                        // Edit dal carrello: seleziona l'orario memorizzato se ancora disponibile.
+                        if (editMode && editMode.time) {
+                            const wanted = editMode.time;
+                            editMode.time = null;
+                            const target = Array.from(timeSlotsContainer.querySelectorAll('.time-slot:not(.disabled)'))
+                                .find(el => el.querySelector('.time')?.textContent.trim() === wanted);
+                            if (target) target.click();
+                        }
                     } else {
                         timeSlotsContainer.innerHTML = '<p>Nessun orario disponibile per questa data.</p>';
                     }
@@ -887,6 +1001,7 @@
                             <i class="fa-solid fa-plus"></i>
                         </button>
                     </div>
+                    <div class="variant-remaining" id="remaining-variant-${v.id}"></div>
                 </div>
             `).join('');
 
@@ -897,11 +1012,14 @@
             }
 
             ticketTypesHTML += `
-                <div class="total-info">
-                    <div class="label">Totale</div>
-                    <div class="amount" id="total-amount">€ 0.00</div>
+                <div class="total-info" data-mode="typoTitle-Large">
+                    <div class="total-summary" id="total-summary"></div>
+                    <div class="total-row">
+                        <div class="label">Totale</div>
+                        <div class="amount" id="total-amount">€ 0.00</div>
+                    </div>
                 </div>
-                <button id="btn-purchase" data-mode="small disabled" type="button" class="bt-miticko btn-purchase bt-m-default" disabled>
+                <button id="btn-purchase" data-mode="buttonSize-Large buttonAppearance-Primary buttonEmphasis-High" type="button" class="bt-miticko btn-purchase bt-m-default" disabled>
                     Acquista
                 </button>
             `;
@@ -915,21 +1033,55 @@
             function calculateTotal() {
                 const total = selectedVariants.reduce((s, v) => s + (variantQuantities[v.id] * parseFloat(v.price)), 0);
                 document.getElementById('total-amount').textContent = `€ ${total.toFixed(2)}`;
+
+                const summary = document.getElementById('total-summary');
+                if (summary) {
+                    summary.innerHTML = selectedVariants
+                        .filter(v => variantQuantities[v.id] > 0)
+                        .map(v => {
+                            const qty = variantQuantities[v.id];
+                            const subtotal = qty * parseFloat(v.price);
+                            return `
+                                <div class="summary-row">
+                                    <span class="label">${v.label} x ${qty}</span>
+                                    <span class="amount">€ ${subtotal.toFixed(2)}</span>
+                                </div>
+                            `;
+                        })
+                        .join('');
+                }
             }
 
             function updateAllButtons() {
                 const total = getTotalTickets();
                 const cap = getMaxTickets();
+                const variantMap = Object.fromEntries(selectedVariants.map(v => [v.id, v]));
                 document.querySelectorAll('.btn-decrease-variant').forEach(btn => {
                     btn.disabled = variantQuantities[btn.dataset.variantId] <= 0;
                 });
                 document.querySelectorAll('.btn-increase-variant').forEach(btn => {
-                    btn.disabled = total >= cap;
+                    const vid = btn.dataset.variantId;
+                    const variantCap = variantMap[vid]?.max_quantity;
+                    const atVariantCap = variantCap != null && variantQuantities[vid] >= variantCap;
+                    btn.disabled = total >= cap || atVariantCap;
+                });
+                selectedVariants.forEach(v => {
+                    const remainingEl = document.getElementById(`remaining-variant-${v.id}`);
+                    if (!remainingEl) return;
+                    if (v.max_quantity == null) {
+                        remainingEl.textContent = '';
+                        return;
+                    }
+                    const remaining = Math.max(0, v.max_quantity - (variantQuantities[v.id] || 0));
+                    remainingEl.textContent = remaining < 3
+                        ? (remaining === 1 ? '1 posto rimanente' : `${remaining} posti rimanenti`)
+                        : '';
                 });
                 const btnPurchase = document.getElementById('btn-purchase');
                 const isDisabled = total <= 0;
                 btnPurchase.disabled = isDisabled;
-                btnPurchase.setAttribute('data-mode', isDisabled ? 'buttonSize-Small buttonEmphasis-High  buttonAppearance-Disabled' : 'buttonSize-Small buttonEmphasis-High buttonAppearance-Primary');
+                btnPurchase.setAttribute('data-mode', isDisabled ? 'buttonSize-Large buttonEmphasis-High  buttonAppearance-Disabled' : 'buttonSize-Large buttonEmphasis-High buttonAppearance-Primary');
+                document.querySelector('.total-info')?.classList.toggle('has-tickets', total > 0);
             }
 
             document.querySelectorAll('.btn-decrease-variant').forEach(btn => {
@@ -955,6 +1107,25 @@
                     }
                 });
             });
+
+            // Edit dal carrello: precarica le quantità memorizzate (consumo one-shot).
+            if (editMode && editMode.variants) {
+                const cap = getMaxTickets();
+                const variantCaps = Object.fromEntries(selectedVariants.map(v => [v.id, v.max_quantity]));
+                let running = 0;
+                Object.entries(editMode.variants).forEach(([vid, qty]) => {
+                    if (variantQuantities[vid] === undefined) return;
+                    const vCap = variantCaps[vid] ?? Infinity;
+                    const allowed = Math.max(0, Math.min(qty, vCap, cap - running));
+                    variantQuantities[vid] = allowed;
+                    running += allowed;
+                    const qtyEl = document.getElementById(`qty-variant-${vid}`);
+                    if (qtyEl) qtyEl.textContent = allowed;
+                });
+                calculateTotal();
+                updateAllButtons();
+                editMode.variants = null;
+            }
 
             // Event listener per il bottone Acquista
             document.getElementById('btn-purchase').addEventListener('click', function() {

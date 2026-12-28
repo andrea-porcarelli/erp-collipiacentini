@@ -8,42 +8,50 @@
 @section('content')
     <div class="container mt-5" style="min-height: 600px">
         <div class="row w-100">
-            <div class="col-12 col-sm-6 offset-sm-3">
+            <div class="col-12 col-sm-8 offset-sm-2">
                 <div class="row w-100">
                     <div class="col-12 text-center hero">
                         <div class="success-icon">
-                            <i class="fa-regular fa-circle-check"></i>
+                            <i class="fa-solid fa-circle-check"></i>
                         </div>
-                        <h1>Ordine confermato!</h1>
-                        <p class="success-subtitle">Grazie per il tuo acquisto</p>
+                        <h1 class="mt-spacing-l mb-spacing-l" data-mode= typoTitle-Large">Ordine completato!</h1>
+                        <p class="success-subtitle" data-mode="typoBody-Small">Ti abbiamo inviato la email di conferma da presentare all’ingresso (controlla anche lo spam)</p>
                     </div>
                 </div>
 
                 <x-card class="order-success-card" h1="true" leading="fa-ticket">
                     <div class="order-details">
                         <div class="order-header">
-                            <h3>Dettagli ordine</h3>
-                            <p class="order-number">Ordine #{{ $order->order_number }}</p>
+                            <h3 data-mode="typoTitle-Medium">Dettagli ordine</h3>
+                            <p data-mode="typoBody-Small" class="order-number">Ordine #{{ $order->order_number }}</p>
                         </div>
 
-                        <div class="order-info">
+                        <div class="order-info" data-mode="typoBody-Small">
                             <div class="info-row">
                                 <span class="info-label">Data ordine</span>
                                 <span class="info-value">{{ $order->created_at->locale('it')->isoFormat('D MMMM YYYY, HH:mm') }}</span>
                             </div>
                             <div class="info-row">
-                                <span class="info-label">Stato</span>
-                                <span class="info-value status-badge status-{{ strtolower($order->order_status->value) }}">
-                                    {{ $order->order_status->label() }}
-                                </span>
+                                <span class="info-label">Stato ordine</span>
+                                @php
+                                 $icon = 'fa-check';
+                                 if (in_array($order->order_status, [\App\Enums\OrderStatus::FAILED, \App\Enums\OrderStatus::CANCELLED, \App\Enums\OrderStatus::REFUNDED])) {
+                                   $icon = 'fa-xmark';
+                                 }
+                                @endphp
+                                <x-label
+                                    appearance="{{ strtolower($order->order_status->value) }}"
+                                    icon="fa {{ $icon }}"
+                                >{{ $order->order_status->label() }}</x-label>
                             </div>
                         </div>
 
                         @foreach($order->orderProducts as $orderProduct)
                             <div class="product-summary">
-                                <h4>{{ $orderProduct->product->meta_title }}</h4>
+                                <h4 data-mode="typoTitle-Medium">{{ $orderProduct->product->partner->partner_name }}</h4>
+                                <h5 data-mode="typoTitle-Small">{{ $orderProduct->product->meta_title }}</h5>
 
-                                <div class="booking-details">
+                                <div class="booking-details" data-mode="typoBody-Small">
                                     @if($orderProduct->booking_date)
                                         <div class="detail-item">
                                             <i class="fa-regular fa-calendar"></i>
@@ -57,51 +65,45 @@
                                         </div>
                                     @endif
                                 </div>
-
-                                <div class="tickets-summary">
-                                    @if($orderProduct->quantity_full > 0)
+                                <hr />
+                                <div class="tickets-summary" data-mode="typoBody-Small">
+                                    @foreach($orderProduct->items as $item)
                                         <div class="ticket-row">
-                                            <span>{{ $orderProduct->quantity_full }} Intero</span>
-                                            <span>{{ Utils::price($orderProduct->price_full * $orderProduct->quantity_full) }}</span>
+                                            <span>{{ $item->variant?->label ?? 'Biglietto' }}</span>
+                                            <span>x{{ $item->quantity }} </span>
                                         </div>
-                                    @endif
-                                    @if($orderProduct->quantity_reduced > 0)
-                                        <div class="ticket-row">
-                                            <span>{{ $orderProduct->quantity_reduced }} Ridotto</span>
-                                            <span>{{ Utils::price($orderProduct->price_reduced * $orderProduct->quantity_reduced) }}</span>
-                                        </div>
-                                    @endif
-                                    @if($orderProduct->quantity_free > 0)
-                                        <div class="ticket-row">
-                                            <span>{{ $orderProduct->quantity_free }} Gratuito</span>
-                                            <span>{{ Utils::price($orderProduct->price_free * $orderProduct->quantity_free) }}</span>
-                                        </div>
-                                    @endif
+                                    @endforeach
                                 </div>
                             </div>
                         @endforeach
 
                         <div class="order-total">
-                            <span class="total-label">Totale pagato</span>
-                            <span class="total-amount">{{ Utils::price($order->amount) }}</span>
-                        </div>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span data-mode="typoTitle-Medium" class="total-label">Totale pagato</span>
+                                <span data-mode="typoTitle-Medium" class="total-amount">{{ Utils::price($order->amount) }}</span>
+                            </div>
+                            <div class="order-total-info" data-mode="typoBody-Small">
+                                oneri e commissioni incluse
+                            </div>
 
+                            <hr style="margin-bottom: 0; margin-top: var(--spacing-xl)"/>
+                        </div>
                         <div class="customer-info">
-                            <h4>Dati acquirente</h4>
-                            <p><strong>{{ $order->full_name }}</strong></p>
-                            <p>{{ $order->email }}</p>
+                            <h4 data-mode="typoTitle-Medium">I tuoi dati</h4>
+                            <p data-mode="typoTitle-Small">{{ $order->full_name }}</p>
+                            <p data-mode="typoBody-Medium">{{ $order->email }}</p>
                             @if($order->phone)
-                                <p>{{ $order->phone }}</p>
+                                <p data-mode="typoBody-Medium">{{ $order->phone }}</p>
                             @endif
-                        </div>
-
-                        <div class="confirmation-message">
-                            <i class="fa-regular fa-envelope"></i>
-                            <p>Ti abbiamo inviato una email di conferma all'indirizzo <strong>{{ $order->email }}</strong> con tutti i dettagli del tuo ordine.</p>
                         </div>
                     </div>
                 </x-card>
 
+
+                <div class="confirmation-message" data-mode="typoBody-Small">
+                    <p>Per gestire eventuali problemi con l’ordine, <a href="">contatta l’assistenza</a></p>
+                    <p>Puoi chiudere questa schermata</p>
+                </div>
                 <div class="order-actions">
                     <x-button label="Torna ai prodotti" status="Primary" emphasis="High" size="Large"  class="w-100" trailing="fa-chevron-right" :href="url('/')" />
                 </div>
@@ -112,22 +114,35 @@
 
 @push('scripts')
 <style>
+    a {
+        color: var(--brand-primary-brand, #D24600);
+
+        /* Body */
+        font-family: var(--typography-web-body-font, "DM Sans");
+        font-size: var(--size, 14px);
+        font-style: normal;
+        font-weight: var(--weight, 300);
+        line-height: var(--line-height, 16px);
+        text-decoration: none;
+    }
     .success-icon {
         font-size: 80px;
-        color: var(--success, #28a745);
-        margin-bottom: 16px;
+        color: var(--brand-success-brand, #28a745);
     }
 
     .success-subtitle {
-        font-family: var(--font-font-2, "DM Sans"), sans-serif;
-        font-size: var(--typography-body-size-medium, 16px);
         color: var(--text-secondary, #666);
-        margin-bottom: 24px;
+        text-align: center;
+
+        /* Body */
+        font-family: var(--typography-web-body-font, "DM Sans"), sans-serif;
+        font-size: var(--size, 14px);
+        font-style: normal;
+        font-weight: var(--weight, 300);
+        line-height: var(--line-height, 16px); /* 114.286% */
+        margin-bottom: var(--spacing-l);
     }
 
-    .order-success-card {
-        margin-top: 24px;
-    }
 
     .order-details {
         display: flex;
@@ -136,29 +151,35 @@
     }
 
     .order-header {
-        border-bottom: 1px solid var(--neutral-grey-10, #E6E6E6);
-        padding-bottom: 16px;
+        padding-bottom: var(--spacing-xl);
     }
 
     .order-header h3 {
-        font-family: var(--font-font-1, "DM Sans"), sans-serif;
-        font-size: var(--typography-title-size-medium, 20px);
-        font-weight: var(--typography-title-weight-medium, 600);
         color: var(--text-main, #0D0D0D);
-        margin-bottom: 4px;
+        /* Title */
+        font-family: var(--typography-web-title-font, "DM Sans");
+        font-size: var(--size, 18px);
+        font-style: normal;
+        font-weight: var(--weight, 700);
+        line-height: var(--line-height, 24px); /* 133.333% */
+        margin-bottom: var(--spacing-m) !important;
     }
 
     .order-number {
-        font-family: var(--font-font-2, "DM Sans"), sans-serif;
-        font-size: var(--typography-body-size-small, 14px);
         color: var(--text-secondary, #666);
-        margin: 0;
+        /* Body */
+        font-family: var(--typography-web-body-font, "DM Sans");
+        font-size: var(--size, 14px);
+        font-style: normal;
+        font-weight: var(--weight, 300);
+        line-height: var(--line-height, 16px); /* 114.286% */
+        margin:0;
     }
 
     .order-info {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: var(--spacing-m);
     }
 
     .info-row {
@@ -168,9 +189,13 @@
     }
 
     .info-label {
-        font-family: var(--font-font-2, "DM Sans"), sans-serif;
-        font-size: var(--typography-body-size-small, 14px);
         color: var(--text-secondary, #666);
+        /* Body */
+        font-family: var(--typography-web-body-font, "DM Sans");
+        font-size: var(--size, 14px);
+        font-style: normal;
+        font-weight: var(--weight, 300);
+        line-height: var(--line-height, 16px); /* 114.286% */
     }
 
     .info-value {
@@ -203,102 +228,114 @@
     }
 
     .product-summary {
-        background-color: var(--neutral-grey-2, #F5F5F5);
-        border-radius: var(--border-radius-m, 8px);
+        border-radius: var(--corner-radius-l, 16px);
+        background: var(--background-global-paper2, #FAFAFA);
         padding: 16px;
     }
 
-    .product-summary h4 {
-        font-family: var(--font-font-1, "DM Sans"), sans-serif;
-        font-size: var(--typography-title-size-small, 16px);
-        font-weight: var(--typography-title-weight-small, 600);
+    .product-summary h4,.product-summary h5 {
         color: var(--text-main, #0D0D0D);
-        margin-bottom: 12px;
+        /* Title */
+        font-family: var(--typography-web-title-font, "DM Sans");
+        font-size: var(--size, 18px);
+        font-style: normal;
+        font-weight: var(--weight, 700);
+        line-height: var(--line-height, 24px); /* 133.333% */
+        margin-bottom: var(--spacing-m);
     }
-
+    .product-summary hr {
+        background: var(--border-color, #E6E6E6);
+        margin: var(--spacing-xl) 0;
+    }
     .booking-details {
         display: flex;
         flex-wrap: wrap;
         gap: 16px;
-        margin-bottom: 12px;
+        margin-bottom: 0;
     }
 
     .detail-item {
         display: flex;
         align-items: center;
         gap: 6px;
-        font-family: var(--font-font-2, "DM Sans"), sans-serif;
-        font-size: var(--typography-body-size-small, 14px);
-        color: var(--text-secondary, #666);
+        color: var(--foreground-text, #0D0D0D);
+        /* Body */
+        font-family: var(--typography-web-body-font, "DM Sans");
+        font-size: var(--size, 14px);
+        font-style: normal;
+        font-weight: var(--weight, 300);
+        line-height: var(--line-height, 16px); /* 114.286% */
     }
-
-    .detail-item i {
-        color: var(--secondary-brand, #2A3493);
-    }
-
-    .tickets-summary {
-        border-top: 1px solid var(--neutral-grey-10, #E6E6E6);
-        padding-top: 12px;
+    .detail-item .fa-regular {
+        color: var(--foreground-icon, #2A3493);
     }
 
     .ticket-row {
         display: flex;
         justify-content: space-between;
-        padding: 4px 0;
-        font-family: var(--font-font-2, "DM Sans"), sans-serif;
-        font-size: var(--typography-body-size-small, 14px);
         color: var(--text-main, #0D0D0D);
+
+        /* Body */
+        font-family: var(--typography-web-body-font, "DM Sans");
+        font-size: var(--size, 14px);
+        font-style: normal;
+        font-weight: var(--weight, 300);
+        line-height: var(--line-height, 16px); /* 114.286% */
+        margin-bottom: var(--spacing-s);
     }
 
-    .order-total {
-        border-top: 1px solid var(--neutral-grey-10, #E6E6E6);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding-top: 16px;
+    .order-total-info {
+        color: var(--text-secondary, #666);
+
+        /* Body */
+        font-family: var(--Typography-web-body-font, "DM Sans");
+        font-size: var(--size, 14px);
+        font-style: normal;
+        font-weight: var(--weight, 300);
+        line-height: var(--line-height, 16px); /* 114.286% */
+        margin-top: var(--spacing-xs);
     }
 
-    .total-label {
-        font-family: var(--font-font-1, "DM Sans"), sans-serif;
-        font-size: var(--typography-title-size-medium, 20px);
-        font-weight: var(--typography-title-weight-medium, 600);
+    .total-amount,
+    .total-label,
+    .customer-info h4  {
         color: var(--text-main, #0D0D0D);
-    }
 
-    .total-amount {
-        font-family: var(--font-font-1, "DM Sans"), sans-serif;
-        font-size: var(--typography-title-size-large, 28px);
-        font-weight: var(--typography-title-weight-large, 700);
-        color: var(--secondary-brand, #2A3493);
+        /* Title */
+        font-family: var(--typography-web-title-font, "DM Sans");
+        font-size: var(--size, 18px);
+        font-style: normal;
+        font-weight: var(--weight, 700);
+        line-height: var(--line-height, 24px); /* 133.333% */
     }
-
-    .customer-info {
-        border-top: 1px solid var(--neutral-grey-10, #E6E6E6);
-        padding-top: 16px;
-    }
-
     .customer-info h4 {
-        font-family: var(--font-font-1, "DM Sans"), sans-serif;
-        font-size: var(--typography-title-size-small, 14px);
-        font-weight: var(--typography-title-weight-small, 700);
-        color: var(--text-main, #0D0D0D);
-        margin-bottom: 8px;
+        margin-bottom: var(--spacing-l);
     }
 
     .customer-info p {
-        font-family: var(--font-font-2, "DM Sans"), sans-serif;
-        font-size: var(--typography-body-size-small, 14px);
         color: var(--text-secondary, #666);
-        margin: 4px 0;
+        font-family: var(--typography-web-title-font, "DM Sans"), sans-serif;
+        font-size: var(--size, 14px);
+        font-style: normal;
+        font-weight: var(--weight, 700);
+        line-height: var(--line-height, 18px); /* 128.571% */
+        margin-bottom: var(--spacing-s);
     }
 
     .confirmation-message {
         display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        background-color: rgba(42, 52, 147, 0.05);
-        border-radius: var(--border-radius-m, 8px);
-        padding: 16px;
+        flex-direction: column;
+        align-items:center;
+        gap: var(--spacing-s);
+        color: var(--text-secondary, #666);
+        text-align: center;
+
+        /* Body */
+        font-family: var(--typography-web-body-font, "DM Sans"), sans-serif;
+        font-size: var(--size, 14px);
+        font-style: normal;
+        font-weight: var(--weight, 300);
+        line-height: var(--line-height, 16px); /* 114.286% */
     }
 
     .confirmation-message i {

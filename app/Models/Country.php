@@ -16,6 +16,7 @@ class Country extends Model
      */
     public $fillable = [
         'name',
+        'iso_code',
         'position',
     ];
 

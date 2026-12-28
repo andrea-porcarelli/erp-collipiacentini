@@ -215,6 +215,7 @@ class BookingController extends Controller
                     'label' => $v->label,
                     'base_price' => $basePrice + $baseCommission,
                     'price' => $price + $priceCommission,
+                    'max_quantity' => is_null($v->max_quantity) ? null : (int) $v->max_quantity,
                 ];
             })->values();
 
@@ -381,7 +382,9 @@ class BookingController extends Controller
             ? $partner->consents()->current()->where('is_active', true)->orderBy('position')->get()
             : collect();
 
-        return view('whitelabel.cart', compact('cart', 'partner', 'partnerConsents'));
+        $countries = \App\Models\Country::orderBy('name')->get(['id', 'name', 'iso_code']);
+
+        return view('whitelabel.cart', compact('cart', 'partner', 'partnerConsents', 'countries'));
     }
 
     public function removeCart(Request $request): JsonResponse
@@ -425,10 +428,18 @@ class BookingController extends Controller
             ? $cart->partner->consents()->current()->where('is_active', true)->get()
             : collect();
 
+        $isBusiness = $request->input('customer_type') === 'business';
+
         $rules = [
+            'customer_type' => 'required|in:private,business',
             'name' => 'required|string|max:255',
-            'surname' => 'required|string|max:255',
+            'surname' => $isBusiness ? 'nullable|string|max:255' : 'required|string|max:255',
             'email' => 'required|email|max:255',
+            'city' => 'required|string|max:255',
+            'zip_code' => 'required|string|max:16',
+            'country_id' => 'required|exists:countries,id',
+            'vat_number' => $isBusiness ? 'required|string|max:32' : 'nullable|string|max:32',
+            'sdi_pec' => $isBusiness ? 'required|string|max:255' : 'nullable|string|max:255',
             'privacy' => $partnerConsents->isNotEmpty() ? 'nullable' : 'required|accepted',
             'newsletter' => 'nullable|boolean',
             'consents' => 'array',
@@ -453,9 +464,15 @@ class BookingController extends Controller
         DB::beginTransaction();
         try {
             $cartUpdate = [
+                'customer_type' => $validated['customer_type'],
                 'name' => $validated['name'],
-                'surname' => $validated['surname'],
+                'surname' => $isBusiness ? null : $validated['surname'],
                 'email' => $validated['email'],
+                'city' => $validated['city'],
+                'zip_code' => $validated['zip_code'],
+                'country_id' => $validated['country_id'],
+                'vat_number' => $isBusiness ? $validated['vat_number'] : null,
+                'sdi_pec' => $isBusiness ? $validated['sdi_pec'] : null,
                 'privacy_accepted' => true,
                 'newsletter' => (bool) ($validated['newsletter'] ?? false),
             ];
