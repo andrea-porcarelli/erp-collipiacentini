@@ -4,6 +4,7 @@ return [
     // Header
     'menu' => [
         'toggle' => 'Open menu',
+        'products' => 'Tickets',
         'contacts' => 'Contacts',
         'privacy_policy' => 'Privacy Policy',
         'cookie_policy' => 'Cookie Policy',

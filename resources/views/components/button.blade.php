@@ -54,8 +54,8 @@
                 data-{{ $attribute }}="{{ $value }}"
             @endforeach
         @endif
-        @if(!empty($aria))
-            @foreach($aria as $attribute => $value)
+        @if(!empty($ariaset))
+            @foreach($ariaset as $attribute => $value)
                 aria-{{ $attribute }}="{{ $value }}"
             @endforeach
         @endif

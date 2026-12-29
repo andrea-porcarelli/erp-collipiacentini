@@ -858,3 +858,52 @@ body {
 .supporting-text.danger i {
     color: var(--supporting-text-default, #C00);
 }
+
+.dropdown-menu {
+    width: 200px;
+    max-width: 200px;
+    padding: var(--dropdown-list-padding, 8px);
+    flex-direction: column;
+    align-items: flex-start;
+    border:0;
+}
+
+.dropdown-menu.show {
+    margin-top: 10px;
+    margin-left: -5px;
+}
+
+
+.dropdown-menu li {
+    display: flex;
+    align-items: center;
+    gap: var(--menu-label-spacing, 4px);
+    align-self: stretch;
+    border-radius: var(--menu-label-borderradius, 4px);
+    border: var(--menu-label-borderwidth, 0) solid var(--menu-label-bordercolor, rgba(255, 255, 255, 0.00));
+    background: var(--menu-label-backgroundactive, rgba(255, 255, 255, 0.00));
+    margin:0;
+}
+.dropdown-menu li .dropdown-item {
+    padding: var(--menu-label-paddingvertical, 8px) var(--menu-label-paddingright, 8px) var(--menu-label-paddingvertical, 8px) var(--menu-label-paddingleft, 12px);
+    color: var(--menu-label-foreground, #0D0D0D);
+    /* Body */
+    font-family: var(--typography-web-body-font, "DM Sans");
+    font-size: var(--size, 14px);
+    font-style: normal;
+    font-weight: var(--weight, 300);
+    line-height: var(--line-height, 16px); /* 114.286% */
+}
+.dropdown-menu li:hover,
+.dropdown-menu li .dropdown-item:hover,
+.dropdown-menu li .dropdown-item.active {
+    border-radius: var(--menu-label-borderradius, 4px);
+    border: var(--menu-label-borderwidth, 0) solid var(--menu-label-bordercolor, rgba(255, 255, 255, 0.00));
+    background: var(--menu-label-backgroundhover, #FFE9E2);
+    color: var(--menu-label-foregroundhover, #D24600);
+    font-family: var(--typography-web-body-font, "DM Sans");
+    font-size: var(--size, 14px);
+    font-style: normal;
+    font-weight: var(--weight, 300);
+    line-height: var(--line-height, 16px); /* 114.286% */
+}

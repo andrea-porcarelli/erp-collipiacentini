@@ -16,7 +16,7 @@
                              name="sv_label_{{ $slot->id }}_{{ $vi }}"
                              label="Nome variante *"
                              placeholder="es. Intero"
-                             class="@error('variants.'.$vi.'.label') is-invalid @enderror" />
+                             class="{{ $errors->has('variants.'.$vi.'.label') ? 'is-invalid' : '' }}" />
                     @error('variants.'.$vi.'.label')
                         <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
@@ -33,7 +33,7 @@
                              type="number"
                              label="Massimi consentiti"
                              placeholder="∞"
-                             class="@error('variants.'.$vi.'.max_quantity') is-invalid @enderror" />
+                             class="{{ $errors->has('variants.'.$vi.'.max_quantity') ? 'is-invalid' : '' }}" />
                     @error('variants.'.$vi.'.max_quantity')
                         <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
@@ -73,7 +73,7 @@
                         <x-input wire:model="variants.{{ $vi }}.prices.{{ $pi }}.label"
                                  name="sv_pl_{{ $slot->id }}_{{ $vi }}_{{ $pi }}"
                                  placeholder="es. Visita"
-                                 class="@error('variants.'.$vi.'.prices.'.$pi.'.label') is-invalid @enderror" />
+                                 class="{{ $errors->has('variants.'.$vi.'.prices.'.$pi.'.label') ? 'is-invalid' : '' }}" />
                         @error('variants.'.$vi.'.prices.'.$pi.'.label')
                             <div class="text-danger small">{{ $message }}</div>
                         @enderror
@@ -82,7 +82,7 @@
                         <div class="text-field" data-mode="textfieldSize-Medium">
                             <div class="text-field-container">
                                 <input  wire:model="variants.{{ $vi }}.prices.{{ $pi }}.price"
-                                        class="input-miticko @error('variants.'.$vi.'.prices.'.$pi.'.price') is-invalid @enderror"
+                                        class="input-miticko {{ $errors->has('variants.'.$vi.'.prices.'.$pi.'.price') ? 'is-invalid' : '' }}"
                                         name="av_price"
                                         id="av_price"
                                         type="number"
@@ -101,7 +101,7 @@
                         <x-vat-select wire:model="variants.{{ $vi }}.prices.{{ $pi }}.vat_rate_id"
                                       :only_numeric="true"
                                       name="sv_vat_{{ $slot->id }}_{{ $vi }}_{{ $pi }}"
-                                      class="@error('variants.'.$vi.'.prices.'.$pi.'.vat_rate_id') is-invalid @enderror" />
+                                      class="{{ $errors->has('variants.'.$vi.'.prices.'.$pi.'.vat_rate_id') ? 'is-invalid' : '' }}" />
                         @error('variants.'.$vi.'.prices.'.$pi.'.vat_rate_id')
                             <div class="text-danger small">{{ $message }}</div>
                         @enderror

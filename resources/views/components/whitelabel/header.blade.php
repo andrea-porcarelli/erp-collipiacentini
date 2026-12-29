@@ -3,21 +3,31 @@
     $locales = config('locales.supported', []);
     $currentLocale = app()->getLocale();
     $activeLocale = $locales[$currentLocale] ?? (!empty($locales) ? reset($locales) : null);
+    $currentPage = request()->route('page');
+    $isBookingIndex = request()->routeIs('booking.index');
+    $isPartnerPage = fn (string $slug) => request()->routeIs('partner.page', 'partner.page.slug') && $currentPage === $slug;
 @endphp
 <nav class="navbar mt-3">
     <div class="container">
         <div class="navbar-container d-flex justify-content-between w-100 align-items-center">
             <div class="menu dropdown">
-                <button class="btn btn-link nav-link p-0" type="button" id="navbarDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('whitelabel.menu.toggle') }}">
-                    <i class="fa-solid fa-bars"></i>
-                </button>
-                <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                <x-button
+                    id="navbarDropdown"
+                    status="Neutral"
+                    emphasis="Low"
+                    size="Small"
+                    class="nav-link btn btn-link"
+                    leading="fa-bars"
+                    :ariaset="['expanded' => 'false', 'label' => __('whitelabel.menu.toggle')]"
+                    :dataset="['bs-toggle' => 'dropdown']"
+                />
+                <ul class="dropdown-menu" aria-labelledby="navbarDropdown" data-mode="typoBody-Small">
                     @if($menuPartner)
-                        <li><a class="dropdown-item" href="{{ $menuPartner->pageUrl('contatti') }}">{{ __('whitelabel.menu.contacts') }}</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{{ $menuPartner->pageUrl('privacy-policy') }}">{{ __('whitelabel.menu.privacy_policy') }}</a></li>
-                        <li><a class="dropdown-item" href="{{ $menuPartner->pageUrl('cookie-policy') }}">{{ __('whitelabel.menu.cookie_policy') }}</a></li>
-                        <li><a class="dropdown-item" href="{{ $menuPartner->pageUrl('termini-condizioni') }}">{{ __('whitelabel.menu.terms_conditions') }}</a></li>
+                        <li><a class="dropdown-item @if($isBookingIndex) active @endif" href="{{ route('booking.index') }}">{{ __('whitelabel.menu.products') }}</a></li>
+                        <li><a class="dropdown-item @if($isPartnerPage('contatti')) active @endif" href="{{ $menuPartner->pageUrl('contatti') }}">{{ __('whitelabel.menu.contacts') }}</a></li>
+                        <li><a class="dropdown-item @if($isPartnerPage('privacy-policy')) active @endif" href="{{ $menuPartner->pageUrl('privacy-policy') }}">{{ __('whitelabel.menu.privacy_policy') }}</a></li>
+                        <li><a class="dropdown-item @if($isPartnerPage('cookie-policy')) active @endif" href="{{ $menuPartner->pageUrl('cookie-policy') }}">{{ __('whitelabel.menu.cookie_policy') }}</a></li>
+                        <li><a class="dropdown-item @if($isPartnerPage('termini-condizioni')) active @endif" href="{{ $menuPartner->pageUrl('termini-condizioni') }}">{{ __('whitelabel.menu.terms_conditions') }}</a></li>
                     @endif
                 </ul>
             </div>

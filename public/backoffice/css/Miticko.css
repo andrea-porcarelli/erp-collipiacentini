@@ -3276,7 +3276,7 @@
   --label-padding-top: var(--spacing-xs---desktop);
   --label-spacing: var(--spacing-xs---desktop);
   --menu-label-borderradius: var(--corner-radius-xs);
-  --menu-label-borderwidth: ;
+  --menu-label-borderwidth: 0px;
   --menu-label-paddingleft: var(--spacing-m---desktop);
   --menu-label-paddingright: var(--spacing-s---desktop);
   --menu-label-paddingvertical: var(--spacing-s---desktop);
@@ -4030,7 +4030,7 @@
   --button-neutral-low-hover-border-width: ;
   --button-neutral-low-loading-border-width: ;
   --button-neutral-low-pressed-border-width: ;
-  --button-neutral-low-resting-border-width: ;
+  --button-neutral-low-resting-border-width: 0px;
   --button-neutral-medium-low-focused-border-width: 2px;
   --button-neutral-medium-low-hover-border-width: 1px;
   --button-neutral-medium-low-loading-border-width: 1px;
