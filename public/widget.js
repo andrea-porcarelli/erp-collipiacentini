@@ -1589,8 +1589,9 @@
 
             wrap.appendChild(flag);
             wrap.appendChild(select);
+            // Label dentro .text-field (come x-input), non fuori.
+            textField.appendChild(label);
             textField.appendChild(wrap);
-            group.appendChild(label);
             group.appendChild(textField);
             return group;
         }
