@@ -304,13 +304,20 @@
         .mw-modal-panel { padding-top: 4px; }
 
         .mw-cart-card {
-            border: 1px solid var(--border-default, #e6e6e6);
             background: var(--background-global-paper1, transparent);
             border-radius: 10px; padding: 18px;
-            display: flex; flex-direction: column; gap: 16px;
+            display: flex; flex-direction: column;
         }
-        .mw-cart-header { padding-bottom: 12px; }
-        .mw-cart-header h3 { margin: 0 0 4px; font-size: 18px; font-weight: 600; color: var(--text-main, #0d0d0d); }
+        .mw-cart-header h3 {
+            margin: 0 0 4px;
+            color: var(--card-title, #0D0D0D);
+            font-family: var(--title-font-type, "DM Sans");
+            font-size: var(--title-font-size, 18px);
+            font-style: normal;
+            font-weight: var(--title-font-weight, 700);
+            line-height: var(--title-font-line-height, 24px);
+            margin-bottom: var(--card-padding, 24px)
+        }
         .mw-cart-header p { margin: 0; font-size: 13px; color: var(--text-secondary, #666); }
 
         .mw-cart-details { display: flex; gap: 16px; }
