@@ -222,6 +222,26 @@
             background: var(--text-field-focus-background, var(--text-field-empty-background, #ffffff));
         }
         .mw-field.required label::after { content: " *"; color: var(--error, #b32d2e); }
+
+        /* Fix overflow nelle grid del form Dati dentro la modale:
+           min-width: auto (default) permette al contenuto intrinseco di spingere
+           il track 1fr oltre il 50%; min-width: 0 lo blocca. Stessa cosa sugli input/select
+           per fissare il cap al container. */
+        .form-row > .form-group,
+        .form-grid-half > .form-group,
+        .form-grid-half > .form-group > .country-select-wrapper { min-width: 0; }
+        .form-group input, .country-select-wrapper select { min-width: 0; max-width: 100%; }
+
+        /* Allinea la .country-select-wrapper select ai text-field del design system:
+           stesse padding, border-radius e colori del token Miticko invece dei 14px/12px/E6E6E6
+           hardcoded in cart.css. Mantiene chevron e padding-left per il flag badge. */
+        .country-select-wrapper select {
+            padding: var(--text-field-paddingvertical, 12px) 40px var(--text-field-paddingvertical, 12px) 48px;
+            border-radius: var(--text-field-borderradius, 8px);
+            border: var(--text-field-empty-borderwidth, 1px) solid var(--text-field-empty-border, #e6e6e6);
+            background-color: var(--text-field-empty-background, #fff);
+            color: var(--text-field-empty-icon, var(--text-main, #0d0d0d));
+        }
         .mw-consent { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text-secondary, #666); }
         .mw-consent input { margin-top: 3px; }
         .mw-consent .consent-text { line-height: 1.4; }
