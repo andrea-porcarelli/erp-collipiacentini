@@ -346,10 +346,20 @@
         .mw-cart-meta { display: flex; flex-direction: column; gap: 4px; color: var(--text-main, #333); font-size: 13px; }
         .mw-cart-meta-item { display: flex; align-items: center; gap: 6px; }
 
-        .mw-cart-tickets { padding: var(--spacing-xl) 0; }
+        .mw-cart-tickets {
+            padding: var(--spacing-xl) 0;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-s) 0;
+        }
         .mw-ticket-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 6px 0; font-size: 14px; color: var(--text-secondary, #666);
+            display: flex;
+            justify-content:
+            space-between;
+            align-items: center;
+            font-family: var(--typography-web-body-font, "DM Sans");
+            font-size: var(--size, 14px);
+            color: var(--text-secondary, #666);
         }
         .mw-ticket-row.mw-ticket-subtotal {
             padding-top: 10px; font-weight: 600; color: var(--text-main, #333);
