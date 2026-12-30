@@ -592,12 +592,8 @@
                     <div class="mw-modal-panel" data-modal-panel="payment" style="display:none">
                         <div class="mw-cart-card">
                             <div class="mw-cart-header">
-                                <h3>Completa il pagamento</h3>
-                                <p>inserisci i dati della carta per completare l'acquisto</p>
-                            </div>
-                            <div class="mw-pay-summary">
-                                <span class="mw-pay-summary-label">Totale da pagare</span>
-                                <span class="mw-pay-summary-amount" data-ref="modalPayTotal"></span>
+                                <h3>Scegli il metodo di pagamento</h3>
+                                <p>in base al metodo selezionato potresti essere reindirizzato ad una pagina esterna per completare il pagamento</p>
                             </div>
                             <slot name="stripe-mount"></slot>
                         </div>
@@ -768,7 +764,6 @@
                 modalBtnBackSummary: this.q('[data-ref="modalBtnBackSummary"]'),
                 modalBtnToPayment: this.q('[data-ref="modalBtnToPayment"]'),
                 // Payment step
-                modalPayTotal: this.q('[data-ref="modalPayTotal"]'),
                 modalPayCta: this.q('[data-ref="modalPayCta"]'),
                 modalBtnBackCustomer: this.q('[data-ref="modalBtnBackCustomer"]'),
                 modalConnectorPayment: this.q('[data-ref="modalConnectorPayment"]'),
@@ -1295,7 +1290,6 @@
 
         // STEP 5 (dentro la modale) ----------------------------------------
         async initStripe() {
-            this.refs.modalPayTotal.textContent = this.computeTotal().toFixed(2) + ' €';
             let intent;
             try {
                 intent = await this.api(API_WIDGET + '/orders/' + this.state.cartId + '/payment-intent', {method: 'POST', body: '{}'});
