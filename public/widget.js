@@ -231,14 +231,26 @@
         }
         /* ---- Riepilogo nello step Visitatori (prima del Continua) ---- */
         .mw-visitors-total {
-            display: flex; justify-content: space-between; align-items: center;
+            display: flex; flex-direction: column; gap: 6px;
             padding: 12px 14px;
             background: var(--background-global-paper2, #fafafa);
             border: 1px solid var(--border-default, #e6e6e6);
             border-radius: 8px; margin-top: 12px; font-family: 'DM Sans', sans-serif;
             font-size: 14px;
         }
-        .mw-visitors-total.mw-empty-total { color: var(--text-secondary, #808080); justify-content: center; }
+        .mw-visitors-total.mw-empty-total {
+            flex-direction: row; justify-content: center; align-items: center;
+            color: var(--text-secondary, #808080);
+        }
+        .mw-visitors-breakdown { display: flex; flex-direction: column; gap: 4px; }
+        .mw-visitors-breakdown:empty { display: none; }
+        .mw-visitors-breakdown-row {
+            display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+            color: var(--text-secondary, #666); font-size: 14px; line-height: 20px;
+        }
+        .mw-visitors-total-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+        }
         .mw-visitors-total-tickets { color: var(--text-secondary, #666); }
         .mw-visitors-total-amount { font-weight: 600; font-size: 16px; color: var(--text-main, #0d0d0d); }
 
@@ -849,20 +861,52 @@
             const el = this.refs.visitorsTotal;
             if (!el) return;
             const tickets = Object.values(this.state.variants).reduce((a, b) => a + b, 0);
-            const total = Object.entries(this.state.variants).reduce((acc, [id, q]) => {
-                const v = this.state.product.variants.find(x => x.id === parseInt(id, 10));
-                return acc + (v ? v.price * q : 0);
-            }, 0);
+            const selected = this.state.product.variants
+                .map(v => ({v, qty: this.state.variants[v.id] || 0}))
+                .filter(x => x.qty > 0);
+            const total = selected.reduce((acc, {v, qty}) => acc + v.price * qty, 0);
+
+            el.textContent = '';
             if (tickets === 0) {
                 el.className = 'mw-visitors-total mw-empty-total';
-                el.innerHTML = '<span>Seleziona la quantità di biglietti</span>';
+                const span = document.createElement('span');
+                span.textContent = 'Seleziona la quantità di biglietti';
+                el.appendChild(span);
                 return;
             }
-            const label = tickets === 1 ? '1 biglietto' : (tickets + ' biglietti');
+
             el.className = 'mw-visitors-total';
-            el.innerHTML =
-                '<span class="mw-visitors-total-tickets">' + ICON.ticket + ' ' + label + '</span>' +
-                '<span class="mw-visitors-total-amount">' + total.toFixed(2) + ' €</span>';
+
+            const breakdown = document.createElement('div');
+            breakdown.className = 'mw-visitors-breakdown';
+            selected.forEach(({v, qty}) => {
+                const row = document.createElement('div');
+                row.className = 'mw-visitors-breakdown-row';
+                const lbl = document.createElement('span');
+                lbl.textContent = (v.label || 'Biglietto') + ' x ' + qty;
+                const amt = document.createElement('span');
+                amt.textContent = '€ ' + (v.price * qty).toFixed(2);
+                row.appendChild(lbl);
+                row.appendChild(amt);
+                breakdown.appendChild(row);
+            });
+            el.appendChild(breakdown);
+
+            const totalRow = document.createElement('div');
+            totalRow.className = 'mw-visitors-total-row';
+            const label = tickets === 1 ? '1 biglietto' : (tickets + ' biglietti');
+            const tickSpan = document.createElement('span');
+            tickSpan.className = 'mw-visitors-total-tickets';
+            const iconTpl = document.createElement('template');
+            iconTpl.innerHTML = ICON.ticket;
+            tickSpan.appendChild(iconTpl.content.firstElementChild);
+            tickSpan.appendChild(document.createTextNode(' ' + label));
+            const amtSpan = document.createElement('span');
+            amtSpan.className = 'mw-visitors-total-amount';
+            amtSpan.textContent = total.toFixed(2) + ' €';
+            totalRow.appendChild(tickSpan);
+            totalRow.appendChild(amtSpan);
+            el.appendChild(totalRow);
         }
 
         async onNextVisitors() {
