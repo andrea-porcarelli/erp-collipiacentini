@@ -218,8 +218,9 @@
             background: var(--background-global-paper1, #fff);
         }
         .time-slots-grid .time-slot.selected {
-            border-color: var(--brand-primary-brand, #2A3493);
-            background: var(--brand-primary-brandlight, rgba(42,52,147,0.06));
+            border-radius: var(--border-radius-s, 8px);
+            background: var(--brand-secondary-brand, #3948D3);
+            color: var(--brand-secondary-onbrand, #FFF);
         }
         .time-slots-grid .time { font-weight: 600; font-size: 15px; }
         .time-slots-grid .availability { font-size: 11px; color: var(--text-secondary, #666); margin-top: 2px; }
