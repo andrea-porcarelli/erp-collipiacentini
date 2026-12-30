@@ -391,7 +391,7 @@
                             <span>Seleziona la quantità di biglietti</span>
                         </div>
                         <div class="mw-cta-wrap">
-                            <button type="button" data-ref="nextVisitors" disabled data-mode="buttonSize-Medium buttonEmphasis-High buttonAppearance-Disabled" class="bt-miticko disabled" style="width:100%">Continua</button>
+                            <button type="button" data-ref="nextVisitors" disabled data-mode="buttonSize-Large buttonEmphasis-High buttonAppearance-Disabled" class="bt-miticko disabled" style="width:100%">Acquista</button>
                         </div>
                     </div>
                 </div>
@@ -1271,7 +1271,7 @@
             const btn = this.refs.nextVisitors;
             btn.disabled = true;
             btn.classList.add('disabled');
-            btn.setAttribute('data-mode', 'buttonSize-Medium buttonEmphasis-High buttonAppearance-Disabled');
+            btn.setAttribute('data-mode', 'buttonSize-Large buttonEmphasis-High buttonAppearance-Disabled');
             this.setStepButton('visitors', {enabled: true, done: false});
             this.closeModal();
         }
