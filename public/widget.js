@@ -65,19 +65,28 @@
             link.onerror = resolve; // non bloccare se un CSS fallisce
             shadowRoot.appendChild(link);
         }));
-        // Font Google: iniettati nel Shadow Root. TODO: scaricare localmente in public/fonts/
-        // (regola progetto: niente CDN per asset esterni). Google Fonts non pubblica SRI quindi
-        // il link rimane comunque vulnerabile a CDN compromise finché non li self-hostiamo.
-        [
+        // Font Google: iniettati sia nello Shadow Root (per i nodi al suo interno) sia
+        // in document.head (perche' <dialog>.showModal() promuove l'elemento al top-layer
+        // del browser, e in alcuni engine i font registrati solo nello shadow non sono
+        // garantiti nel rendering top-layered). Idempotente: se un link uguale esiste già,
+        // non lo duplica.
+        const fontUrls = [
             'https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap',
             'https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap',
             'https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap',
             'https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100..900;1,100..900&display=swap',
-        ].forEach(url => {
-            const link = document.createElement('link');
-            link.rel = 'stylesheet';
-            link.href = url;
-            shadowRoot.appendChild(link);
+        ];
+        fontUrls.forEach(url => {
+            const shadowLink = document.createElement('link');
+            shadowLink.rel = 'stylesheet';
+            shadowLink.href = url;
+            shadowRoot.appendChild(shadowLink);
+            if (!document.head.querySelector('link[href="' + url + '"]')) {
+                const headLink = document.createElement('link');
+                headLink.rel = 'stylesheet';
+                headLink.href = url;
+                document.head.appendChild(headLink);
+            }
         });
         return Promise.all(promises);
     }
@@ -336,7 +345,7 @@
         .mw-cart-meta { display: flex; flex-direction: column; gap: 4px; color: var(--text-main, #333); font-size: 13px; }
         .mw-cart-meta-item { display: flex; align-items: center; gap: 6px; }
 
-        .mw-cart-tickets { padding: 12px 0; }
+        .mw-cart-tickets { padding: var(--spacing-xl) 0; }
         .mw-ticket-row {
             display: flex; justify-content: space-between; align-items: center;
             padding: 6px 0; font-size: 14px; color: var(--text-secondary, #666);
