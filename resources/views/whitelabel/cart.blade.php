@@ -297,15 +297,16 @@
                         </button>
                     </div>
                 @else
-                    <x-card class="cart-card mt-5" h1="true" leading="fa-shopping-cart">
-                        <b>Nessun prodotto nel carrello</b>
-                        <br />
-                        <br />
+                    <x-card
+                        class="cart-card mt-5"
+                        title="Nessun prodotto nel carrello"
+                        sub_title_no_style="true"
+                    >
                         Sfoglia i prodotti e aggiungili al carrello
                     </x-card>
 
-                    <a href="{{ url('/') }}" class="bt-miticko bt-m-default w-100 mt-4" data-mode="buttonAppearance-Primary buttonSize-Small buttonEmphasis-High">
-                         Vai ai prodotti <i class="fa-regular fa-arrow-right icon"></i>
+                    <a href="{{ url('/') }}" class="bt-miticko w-100 mt-spacing-l" data-mode="buttonAppearance-Primary buttonSize-Small buttonEmphasis-High">
+                         Vedi i prodotti <i class="fa-regular fa-arrow-right icon"></i>
                     </a>
                 @endif
             </div>

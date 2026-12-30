@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\PublicCountriesController;
 use App\Http\Controllers\Api\V1\PublicProductController;
 use App\Http\Controllers\Api\V1\SyncController;
 use App\Http\Controllers\Api\V1\WidgetAuthController;
@@ -18,6 +19,7 @@ Route::prefix('v1/public')->middleware('widget.cors')->group(function () {
     Route::post('/products/{id}/availability/check', [AvailabilityController::class, 'check']);
     Route::post('/widget/token', [WidgetAuthController::class, 'issueToken'])
         ->middleware('throttle:30,1');
+    Route::get('/countries', [PublicCountriesController::class, 'index']);
 });
 
 // Route widget autenticate con token short-lived.

@@ -216,6 +216,46 @@
             background: var(--text-field-focus-background, var(--text-field-empty-background, #ffffff));
         }
         .mw-field.required label::after { content: " *"; color: var(--error, #b32d2e); }
+        .mw-field select {
+            padding: 10px 12px;
+            border: var(--text-field-empty-borderwidth, 1px) solid var(--text-field-empty-border, #e6e6e6);
+            background: var(--text-field-empty-background, #ffffff);
+            color: var(--text-main, #0d0d0d);
+            border-radius: var(--text-field-borderradius, 8px);
+            font-family: 'DM Sans', sans-serif; font-size: 14px;
+        }
+
+        /* Switch Privato/Azienda nello step Dati — allineato a .customer-type-switch del whitelabel */
+        .mw-customer-type-switch {
+            display: inline-flex; gap: 0; margin-bottom: 16px;
+            padding: 4px;
+            background: var(--background-global-paper2, #fafafa);
+            border: 1px solid var(--border-default, #e6e6e6);
+            border-radius: 999px;
+        }
+        .mw-customer-type-switch label {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 6px 16px; border-radius: 999px; cursor: pointer;
+            font-family: 'DM Sans', sans-serif; font-size: 14px;
+            color: var(--text-secondary, #666);
+        }
+        .mw-customer-type-switch input[type="radio"] { display: none; }
+        .mw-customer-type-switch input[type="radio"]:checked + span {
+            background: var(--brand-primary-brand, #2A3493);
+            color: var(--brand-primary-onbrand, #fff);
+            padding: 6px 16px; border-radius: 999px;
+            margin: -6px -16px; /* pareggia il padding del label */
+        }
+
+        /* Griglia a 2 colonne per i campi affiancati (es. CAP/Città, Paese + cellulare…) */
+        .mw-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .mw-form-row > .mw-field { margin-bottom: 0; }
+        .mw-form-row + .mw-field { margin-top: 12px; }
+        .mw-field.mw-field-full { grid-column: 1 / -1; }
+
+        /* Visibilita' condizionale basata sul tipo cliente */
+        form[data-ref="modalCustomerForm"]:not(.is-business) .business-only { display: none !important; }
+        form[data-ref="modalCustomerForm"].is-business .private-only { display: none !important; }
         .mw-consent { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text-secondary, #666); }
         .mw-consent input { margin-top: 3px; }
         .mw-consent .consent-text { line-height: 1.4; }
@@ -445,9 +485,14 @@
             gap: 12px; margin-top: 20px;
         }
         .mw-modal-actions .bt-miticko { flex: 1; }
-        /* Riepilogo: "Torna al prodotto" adatta al contenuto, "Conferma biglietti" riempie lo spazio. */
-        .mw-modal-actions [data-ref="modalBtnBackWidget"] { flex: 0 0 auto; }
-        .mw-modal-actions [data-ref="modalBtnToCustomer"] { flex: 1 1 auto; }
+        /* Regola per i footer a 2 bottoni (Riepilogo, Dati, Pagamento):
+           il "back" si adatta al contenuto, la CTA primaria prende lo spazio restante. */
+        .mw-modal-actions [data-ref="modalBtnBackWidget"],
+        .mw-modal-actions [data-ref="modalBtnBackSummary"],
+        .mw-modal-actions [data-ref="modalBtnBackCustomer"] { flex: 0 0 auto; }
+        .mw-modal-actions [data-ref="modalBtnToCustomer"],
+        .mw-modal-actions [data-ref="modalBtnToPayment"],
+        .mw-modal-actions [data-ref="modalPayCta"] { flex: 1 1 auto; }
 
         .mw-pay-summary {
             display: flex; justify-content: space-between; align-items: center;
@@ -655,6 +700,7 @@
                 cartId: null, widgetToken: null,
                 paymentIntentId: null, stripe: null, elements: null,
                 isFree: false,
+                countries: null,
             };
         }
 
@@ -1043,45 +1089,109 @@
         }
 
         // STEP 4 (dentro la modale) ----------------------------------------
+        // Allineato a whitelabel/cart.blade.php: toggle Privato/Azienda,
+        // campi fissi (nome, cognome, email, cap, citta, paese), campi dinamici
+        // del prodotto (phone, address, birth_date, tax_code) e campi business-only
+        // (Partita IVA, Codice SDI oppure PEC) collocati rispetto al tax_code.
         renderCustomerStep() {
             const fieldsContainer = this.refs.modalCustomerFields;
             fieldsContainer.textContent = '';
 
-            // Mapping tra la "key" del customer_field_type (lato backend) e la colonna
-            // del cart/Order (`name` dell'input) + il tipo HTML da usare.
+            // Mapping chiave backend -> colonna cart + tipo input.
             const fieldSpec = {
-                phone:      {name: 'phone',       type: 'tel'},
-                tax_code:   {name: 'fiscal_code', type: 'text'},
-                birth_date: {name: 'birth_date',  type: 'date'},
-                address:    {name: 'address',     type: 'text'},
-                city:       {name: 'city',        type: 'text'},
-                zip_code:   {name: 'zip_code',    type: 'text'},
+                phone:      {column: 'phone',       type: 'tel',  label: 'Cellulare'},
+                tax_code:   {column: 'fiscal_code', type: 'text', label: 'Codice fiscale'},
+                birth_date: {column: 'birth_date',  type: 'date', label: 'Data di nascita'},
+                address:    {column: 'address',     type: 'text', label: 'Indirizzo di residenza'},
             };
 
-            const baseFields = [
-                {key: 'name',    name: 'name',    label: 'Nome',    type: 'text',  required: true},
-                {key: 'surname', name: 'surname', label: 'Cognome', type: 'text',  required: true},
-                {key: 'email',   name: 'email',   label: 'Email',   type: 'email', required: true},
-            ];
+            const productCustomerFields = (this.state.product.customer_fields || []).map(f => ({
+                key: f.key,
+                spec: fieldSpec[f.key] || null,
+                label: f.label || (fieldSpec[f.key]?.label) || f.key,
+                required: !!f.required,
+            })).filter(f => f.spec);
+            const hasTaxCode = productCustomerFields.some(f => f.key === 'tax_code');
 
-            const dynamicFields = (this.state.product.customer_fields || []).map(f => {
-                const spec = fieldSpec[f.key] || {name: f.key, type: 'text'};
-                return {key: f.key, name: spec.name, type: spec.type, label: f.label || f.key, required: !!f.required};
-            });
-
-            baseFields.concat(dynamicFields).forEach(f => {
+            const makeField = ({name, label, type, required, scope, full, extraClass}) => {
                 const div = document.createElement('div');
-                div.className = 'mw-field' + (f.required ? ' required' : '');
-                const label = document.createElement('label');
-                label.textContent = f.label;
+                const classes = ['mw-field'];
+                if (required) classes.push('required');
+                if (scope) classes.push(scope);
+                if (full) classes.push('mw-field-full');
+                if (extraClass) classes.push(extraClass);
+                div.className = classes.join(' ');
+                const lbl = document.createElement('label');
+                lbl.textContent = label;
                 const input = document.createElement('input');
-                input.type = f.type;
-                input.name = f.name;
-                if (f.required) input.required = true;
-                div.appendChild(label);
+                input.type = type;
+                input.name = name;
+                if (required) {
+                    input.required = true;
+                    input.dataset.wasRequired = '1';
+                }
+                div.appendChild(lbl);
                 div.appendChild(input);
-                fieldsContainer.appendChild(div);
+                return div;
+            };
+
+            // Switch Privato / Azienda ----------------------------------------
+            const switchWrap = document.createElement('div');
+            switchWrap.className = 'mw-customer-type-switch';
+            [['private', 'Privato', true], ['business', 'Azienda', false]].forEach(([value, text, checked]) => {
+                const l = document.createElement('label');
+                const r = document.createElement('input');
+                r.type = 'radio'; r.name = 'customer_type'; r.value = value;
+                if (checked) r.checked = true;
+                const s = document.createElement('span'); s.textContent = text;
+                l.appendChild(r); l.appendChild(s);
+                switchWrap.appendChild(l);
             });
+            fieldsContainer.appendChild(switchWrap);
+
+            // Nome / Cognome -----------------------------------------------
+            const nameRow = document.createElement('div');
+            nameRow.className = 'mw-form-row';
+            const nameField = makeField({name: 'name', label: 'Nome', type: 'text', required: true});
+            nameField.dataset.privateLabel = 'Nome';
+            nameField.dataset.businessLabel = 'Nome azienda';
+            const surnameField = makeField({name: 'surname', label: 'Cognome', type: 'text', required: true, scope: 'private-only'});
+            nameRow.appendChild(nameField);
+            nameRow.appendChild(surnameField);
+            fieldsContainer.appendChild(nameRow);
+
+            // Email ---------------------------------------------------------
+            fieldsContainer.appendChild(makeField({name: 'email', label: 'Email', type: 'email', required: true}));
+
+            // CAP / Citta ---------------------------------------------------
+            const addrRow = document.createElement('div');
+            addrRow.className = 'mw-form-row';
+            addrRow.appendChild(makeField({name: 'zip_code', label: 'CAP', type: 'text', required: true}));
+            addrRow.appendChild(makeField({name: 'city', label: 'Città', type: 'text', required: true}));
+            fieldsContainer.appendChild(addrRow);
+
+            // Paese (select) + campi dinamici -------------------------------
+            const grid = document.createElement('div');
+            grid.className = 'mw-form-row';
+            grid.appendChild(this.buildCountryField());
+
+            productCustomerFields.forEach(f => {
+                if (f.key === 'tax_code') {
+                    grid.appendChild(makeField({name: 'vat_number', label: 'Partita IVA', type: 'text', scope: 'business-only', full: true, required: true}));
+                }
+                grid.appendChild(makeField({name: f.spec.column, label: f.label, type: f.spec.type, required: f.required}));
+                if (f.key === 'tax_code') {
+                    grid.appendChild(makeField({name: 'sdi_pec', label: 'Codice SDI oppure PEC', type: 'text', scope: 'business-only', full: true, required: true}));
+                }
+            });
+
+            if (!hasTaxCode) {
+                grid.appendChild(makeField({name: 'vat_number', label: 'Partita IVA', type: 'text', scope: 'business-only', full: true, required: true}));
+                grid.appendChild(makeField({name: 'sdi_pec', label: 'Codice SDI oppure PEC', type: 'text', scope: 'business-only', full: true, required: true}));
+            }
+            fieldsContainer.appendChild(grid);
+
+            this.wireCustomerTypeToggle();
 
             const consentsContainer = this.refs.modalConsents;
             consentsContainer.textContent = '';
@@ -1141,7 +1251,16 @@
             e.preventDefault();
             this.clearModalError();
             const form = this.refs.modalCustomerForm;
-            const data = Object.fromEntries(new FormData(form).entries());
+            const customerType = form.querySelector('input[name="customer_type"]:checked')?.value || 'private';
+            // Scarta i valori degli input fuori scope (coerente con whitelabel/cart.blade.php).
+            const hiddenScope = customerType === 'business' ? '.private-only' : '.business-only';
+            const data = { customer_type: customerType };
+            form.querySelectorAll('input[name], select[name]').forEach(el => {
+                if (el.type === 'checkbox' || el.type === 'radio') return;
+                if (el.name === 'customer_type') return;
+                if (el.closest(hiddenScope)) return;
+                data[el.name] = (el.value || '').toString().trim();
+            });
             const consentsPayload = {};
             form.querySelectorAll('[data-consent]').forEach(cb => { consentsPayload[cb.dataset.consent] = cb.checked; });
             const privacyBox = form.querySelector('[name="privacy_accepted"]');
@@ -1390,8 +1509,75 @@
 
         async onModalToCustomer() {
             this.clearModalError();
+            try { await this.loadCountries(); } catch (e) { this.showModalError('Impossibile caricare la lista Paesi: ' + e.message); return; }
             this.renderCustomerStep();
             this.modalShowStep('customer');
+        }
+
+        async loadCountries() {
+            if (Array.isArray(this.state.countries) && this.state.countries.length) return;
+            const resp = await this.api(API_PUBLIC + '/countries');
+            this.state.countries = (resp && resp.countries) || [];
+        }
+
+        buildCountryField() {
+            const div = document.createElement('div');
+            div.className = 'mw-field required';
+            const label = document.createElement('label');
+            label.id = 'mw-country-label';
+            label.textContent = 'Paese residenza';
+            label.dataset.privateLabel = 'Paese residenza';
+            label.dataset.businessLabel = 'Paese sede legale';
+            const select = document.createElement('select');
+            select.name = 'country_id';
+            select.required = true;
+            select.dataset.wasRequired = '1';
+            const placeholder = document.createElement('option');
+            placeholder.value = ''; placeholder.textContent = '— seleziona —';
+            select.appendChild(placeholder);
+            const italia = (this.state.countries || []).find(c => c.name === 'Italia');
+            (this.state.countries || []).forEach(c => {
+                const o = document.createElement('option');
+                o.value = c.id; o.textContent = c.name;
+                if (italia && c.id === italia.id) o.selected = true;
+                select.appendChild(o);
+            });
+            div.appendChild(label);
+            div.appendChild(select);
+            return div;
+        }
+
+        wireCustomerTypeToggle() {
+            const form = this.refs.modalCustomerForm;
+            if (!form) return;
+            const applyType = (type) => {
+                const isBusiness = type === 'business';
+                form.classList.toggle('is-business', isBusiness);
+
+                // Label dinamica Nome <-> Nome azienda
+                form.querySelectorAll('.mw-field[data-private-label][data-business-label]').forEach(group => {
+                    const lbl = group.querySelector('label');
+                    if (!lbl) return;
+                    lbl.textContent = isBusiness ? group.dataset.businessLabel : group.dataset.privateLabel;
+                });
+                const countryLbl = form.querySelector('#mw-country-label');
+                if (countryLbl) {
+                    countryLbl.textContent = isBusiness ? countryLbl.dataset.businessLabel : countryLbl.dataset.privateLabel;
+                }
+
+                // required dinamico: gli input nascosti non devono bloccare il submit
+                form.querySelectorAll('.private-only input, .private-only select').forEach(el => {
+                    el.required = !isBusiness && el.dataset.wasRequired === '1';
+                });
+                form.querySelectorAll('.business-only input, .business-only select').forEach(el => {
+                    el.required = isBusiness && el.dataset.wasRequired === '1';
+                });
+            };
+            form.querySelectorAll('input[name="customer_type"]').forEach(r => {
+                r.addEventListener('change', e => applyType(e.target.value));
+            });
+            const initial = form.querySelector('input[name="customer_type"]:checked');
+            applyType(initial ? initial.value : 'private');
         }
     }
 

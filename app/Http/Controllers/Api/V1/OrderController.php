@@ -131,21 +131,36 @@ class OrderController extends Controller
             return response()->json(['error' => 'not_found'], 404);
         }
 
+        $isBusiness = $request->input('customer_type') === 'business';
+
         $data = $request->validate([
+            'customer_type' => ['required', 'in:private,business'],
             'name' => ['required', 'string', 'max:255'],
-            'surname' => ['required', 'string', 'max:255'],
+            'surname' => [$isBusiness ? 'nullable' : 'required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
             'prefix_phone' => ['nullable', 'string', 'max:10'],
             'phone' => ['nullable', 'string', 'max:30'],
             'address' => ['nullable', 'string', 'max:255'],
-            'city' => ['nullable', 'string', 'max:120'],
-            'zip_code' => ['nullable', 'string', 'max:20'],
+            'city' => ['required', 'string', 'max:120'],
+            'zip_code' => ['required', 'string', 'max:20'],
+            'country_id' => ['required', 'exists:countries,id'],
+            'vat_number' => [$isBusiness ? 'required' : 'nullable', 'string', 'max:32'],
+            'sdi_pec' => [$isBusiness ? 'required' : 'nullable', 'string', 'max:255'],
             'fiscal_code' => ['nullable', 'string', 'max:30'],
             'birth_date' => ['nullable', 'date'],
             'privacy_accepted' => ['required', 'accepted'],
             'newsletter' => ['nullable', 'boolean'],
             'consents_payload' => ['nullable', 'array'],
         ]);
+
+        // Pulizia incrociata: nel caso Azienda non teniamo il cognome, nel caso Privato
+        // scartiamo VAT / SDI. Allineato a Frontend\BookingController::saveCustomer.
+        if ($isBusiness) {
+            $data['surname'] = null;
+        } else {
+            $data['vat_number'] = null;
+            $data['sdi_pec'] = null;
+        }
 
         // Verifica consensi richiesti configurati sul partner.
         $requiredConsents = PartnerConsent::where('partner_id', $cart->partner_id)
