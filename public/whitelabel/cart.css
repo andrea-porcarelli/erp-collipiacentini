@@ -360,7 +360,7 @@
     .form-group {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: var(--spacing-s);
     }
 
     .form-group label {
@@ -424,10 +424,13 @@
     }
 
     .country-flag-badge {
-        position: absolute;
-        left: 14px;
-        top: 50%;
-        transform: translateY(-50%);
+        /* !important sulle proprietà di posizionamento perche' flag-icons.min.css
+           setta .fi { position: relative } con stessa specificita'. Se viene caricato
+           dopo cart.css (es. in Shadow DOM del widget) il flag esce dalla select. */
+        position: absolute !important;
+        left: 14px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
         width: 24px;
         height: 18px;
         border-radius: 2px;

@@ -23,12 +23,14 @@
         MITICKO_BASE + '/whitelabel/responsive.css',
         MITICKO_BASE + '/backoffice/vendor/flatpickr/flatpickr.min.css',
         MITICKO_BASE + '/whitelabel/widget-booking.css',
+        // Flag icons: va caricato PRIMA di cart.css, altrimenti `.fi { position: relative }`
+        // sovrascrive `.country-flag-badge { position: absolute }` (stessa specificita', ultimo vince)
+        // e il flag esce dalla select.
+        MITICKO_BASE + '/whitelabel/vendor/flag-icons/css/flag-icons.min.css',
         // Stili del carrello whitelabel (estratti da cart.blade.php): includono
         // customer-type-switch, form-row/form-group, country-select-wrapper, ecc.
         // Servono per avere nel widget gli stessi componenti/token della pagina /cart.
         MITICKO_BASE + '/whitelabel/cart.css',
-        // Flag icons per il badge bandiera dentro il country-select-wrapper.
-        MITICKO_BASE + '/whitelabel/vendor/flag-icons/css/flag-icons.min.css',
     ];
 
     // Font Awesome: stesso kit usato dal whitelabel (contiene le icone Pro usate nelle categorie).
