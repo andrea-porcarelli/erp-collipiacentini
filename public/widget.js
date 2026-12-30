@@ -23,6 +23,10 @@
         MITICKO_BASE + '/whitelabel/responsive.css',
         MITICKO_BASE + '/backoffice/vendor/flatpickr/flatpickr.min.css',
         MITICKO_BASE + '/whitelabel/widget-booking.css',
+        // Font Awesome Free: le icone categoria sono salvate come classi FA (es. "fa-regular fa-flag-swallowtail").
+        // Il kit JS (kit.fontawesome.com) sostituisce <i> con <svg> scansionando document e NON vede
+        // la Shadow DOM, quindi usiamo il webfont classico.
+        'https://use.fontawesome.com/releases/v6.5.1/css/all.css',
     ];
 
     const FLATPICKR_JS = [
@@ -1235,14 +1239,26 @@
             const meta = this.refs.modalMeta;
             meta.textContent = '';
             const metaRows = [];
-            if (this.state.date) metaRows.push({ icon: ICON.calendar, text: this.formatDate(this.state.date) });
-            if (this.state.time) metaRows.push({ icon: ICON.clock, text: (this.state.time || '').slice(0, 5) });
-            if (p.category && p.category.name) metaRows.push({ icon: ICON.ticket, text: p.category.name });
+            if (this.state.date) metaRows.push({ svg: ICON.calendar, text: this.formatDate(this.state.date) });
+            if (this.state.time) metaRows.push({ svg: ICON.clock, text: (this.state.time || '').slice(0, 5) });
+            if (p.category && p.category.label) {
+                metaRows.push({ faClass: p.category.icon || 'fa-regular fa-flag-swallowtail', text: p.category.label });
+            }
             metaRows.forEach(r => {
                 const row = document.createElement('div');
                 row.className = 'mw-cart-meta-item';
                 const ic = document.createElement('span');
-                ic.innerHTML = r.icon; // ICON.* è una costante SVG del nostro codice
+                if (r.svg) {
+                    // ICON.* sono costanti SVG trusted del nostro codice.
+                    ic.innerHTML = r.svg;
+                } else if (r.faClass) {
+                    // La classe arriva dal DB (Category.icon) → whitelist di caratteri sicuri
+                    // per evitare injection in setAttribute.
+                    const safe = String(r.faClass).replace(/[^a-zA-Z0-9 \-_]/g, '');
+                    const i = document.createElement('i');
+                    i.className = safe;
+                    ic.appendChild(i);
+                }
                 const sp = document.createElement('span');
                 sp.textContent = r.text;
                 row.appendChild(ic);
@@ -1273,7 +1289,7 @@
             const sub = document.createElement('div');
             sub.className = 'mw-ticket-row mw-ticket-subtotal';
             const subLabel = document.createElement('span');
-            subLabel.textContent = 'Subtotale';
+            subLabel.textContent = 'Totale';
             const subPrice = document.createElement('span');
             subPrice.textContent = total.toFixed(2) + ' €';
             sub.appendChild(subLabel);

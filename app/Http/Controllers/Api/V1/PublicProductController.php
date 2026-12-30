@@ -105,6 +105,11 @@ class PublicProductController extends Controller
             'variants' => $variants,
             'customer_fields' => $customerFields,
             'consents' => $consents,
+            'category' => $product->category ? [
+                'id' => $product->category->id,
+                'label' => $product->category->label,
+                'icon' => $product->category->icon ?: 'fa-regular fa-flag-swallowtail',
+            ] : null,
             'partner' => $product->partner ? [
                 'id' => $product->partner->id,
                 'name' => $product->partner->partner_name,
