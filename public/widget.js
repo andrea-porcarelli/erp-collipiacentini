@@ -230,29 +230,35 @@
            color: var(--brand-secondary-onbrand, #FFF) !important;
         }
         /* ---- Riepilogo nello step Visitatori (prima del Continua) ---- */
+        /* Allineato 1:1 a whitelabel/product.blade.php .total-info */
         .mw-visitors-total {
-            display: flex; flex-direction: column; gap: 6px;
-            padding: 12px 14px;
-            background: var(--background-global-paper2, #fafafa);
-            border: 1px solid var(--border-default, #e6e6e6);
-            border-radius: 8px; margin-top: 12px; font-family: 'DM Sans', sans-serif;
-            font-size: 14px;
+            display: flex; flex-direction: column; gap: 8px;
+            margin-top: 16px; padding: 16px;
+            border-radius: var(--corner-radius-m, 12px);
+            background: var(--background-global-paper2, #FAFAFA);
+            font-family: var(--typography-web-title-font, 'DM Sans'), sans-serif;
         }
         .mw-visitors-total.mw-empty-total {
             flex-direction: row; justify-content: center; align-items: center;
             color: var(--text-secondary, #808080);
+            font-size: 14px;
         }
         .mw-visitors-breakdown { display: flex; flex-direction: column; gap: 4px; }
         .mw-visitors-breakdown:empty { display: none; }
         .mw-visitors-breakdown-row {
             display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
-            color: var(--text-secondary, #666); font-size: 14px; line-height: 20px;
+            color: var(--text-secondary, #666);
+            font-family: var(--typography-web-body-font, 'DM Sans'), sans-serif;
+            font-size: 16px; line-height: 22px;
         }
         .mw-visitors-total-row {
             display: flex; justify-content: space-between; align-items: center; gap: 12px;
         }
-        .mw-visitors-total-tickets { color: var(--text-secondary, #666); }
-        .mw-visitors-total-amount { font-weight: 600; font-size: 16px; color: var(--text-main, #0d0d0d); }
+        .mw-visitors-total-row .mw-visitors-total-label,
+        .mw-visitors-total-row .mw-visitors-total-amount {
+            color: var(--text-main, #0D0D0D);
+            font-size: 24px; font-weight: 600; line-height: 30px;
+        }
 
         /* ---- Modale checkout (Riepilogo · Dati · Pagamento) ----
            Usa <dialog>: showModal() porta l'elemento nel top-layer del browser,
@@ -894,17 +900,13 @@
 
             const totalRow = document.createElement('div');
             totalRow.className = 'mw-visitors-total-row';
-            const label = tickets === 1 ? '1 biglietto' : (tickets + ' biglietti');
-            const tickSpan = document.createElement('span');
-            tickSpan.className = 'mw-visitors-total-tickets';
-            const iconTpl = document.createElement('template');
-            iconTpl.innerHTML = ICON.ticket;
-            tickSpan.appendChild(iconTpl.content.firstElementChild);
-            tickSpan.appendChild(document.createTextNode(' ' + label));
+            const lblSpan = document.createElement('span');
+            lblSpan.className = 'mw-visitors-total-label';
+            lblSpan.textContent = 'Totale';
             const amtSpan = document.createElement('span');
             amtSpan.className = 'mw-visitors-total-amount';
-            amtSpan.textContent = total.toFixed(2) + ' €';
-            totalRow.appendChild(tickSpan);
+            amtSpan.textContent = '€ ' + total.toFixed(2);
+            totalRow.appendChild(lblSpan);
             totalRow.appendChild(amtSpan);
             el.appendChild(totalRow);
         }
