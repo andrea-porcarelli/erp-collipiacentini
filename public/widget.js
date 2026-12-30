@@ -309,7 +309,7 @@
             border-radius: 10px; padding: 18px;
             display: flex; flex-direction: column; gap: 16px;
         }
-        .mw-cart-header { border-bottom: 1px solid var(--border-default, #e6e6e6); padding-bottom: 12px; }
+        .mw-cart-header { padding-bottom: 12px; }
         .mw-cart-header h3 { margin: 0 0 4px; font-size: 18px; font-weight: 600; color: var(--text-main, #0d0d0d); }
         .mw-cart-header p { margin: 0; font-size: 13px; color: var(--text-secondary, #666); }
 
@@ -425,7 +425,6 @@
                         <div class="mw-cart-card">
                             <div class="mw-cart-header">
                                 <h3>Riepilogo prodotti</h3>
-                                <p>verifica i biglietti e procedi</p>
                             </div>
                             <div class="mw-cart-details">
                                 <div class="mw-cart-image" data-ref="modalImage"></div>
