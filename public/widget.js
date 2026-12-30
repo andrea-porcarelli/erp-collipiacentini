@@ -818,9 +818,9 @@
                     '<div><div style="font-family:\'DM Sans\',sans-serif;font-weight:500">' + this.esc(v.label || 'Biglietto') + '</div>' +
                     '<div style="font-family:\'DM Sans\',sans-serif;color:#808080;font-size:14px">' + v.price.toFixed(2) + ' €</div></div>' +
                     '<div style="display:flex;align-items:center;gap:12px">' +
-                    '<button type="button" data-act="dec" class="bt-miticko" data-mode="buttonSize-Small buttonEmphasis-MediumLow buttonAppearance-Neutral" style="min-width:36px">−</button>' +
+                    '<button type="button" data-act="dec" class="bt-miticko" data-mode="iconbuttonSize-Medium iconbuttonEmphasis-Medium iconbuttonAppearance-Secondary" style="min-width:36px">−</button>' +
                     '<span data-qty="' + v.id + '" style="min-width:24px;text-align:center;font-weight:600">0</span>' +
-                    '<button type="button" data-act="inc" class="bt-miticko" data-mode="buttonSize-Small buttonEmphasis-MediumLow buttonAppearance-Neutral" style="min-width:36px">+</button>' +
+                    '<button type="button" data-act="inc" class="bt-miticko" data-mode="iconbuttonSize-Medium iconbuttonEmphasis-Medium iconbuttonAppearance-Secondary" style="min-width:36px">+</button>' +
                     '</div>';
                 row.querySelector('[data-act="dec"]').addEventListener('click', () => this.changeQty(v.id, -1));
                 row.querySelector('[data-act="inc"]').addEventListener('click', () => this.changeQty(v.id, +1));
