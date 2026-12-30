@@ -72,6 +72,7 @@
             'https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap',
             'https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap',
             'https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap',
+            'https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100..900;1,100..900&display=swap',
         ].forEach(url => {
             const link = document.createElement('link');
             link.rel = 'stylesheet';
@@ -442,8 +443,8 @@
                             </div>
                             <div class="mw-cart-tickets" data-ref="modalTickets"></div>
                             <div class="mw-cart-actions-inline">
-                                <button type="button" data-ref="modalBtnEdit" class="bt-miticko" data-mode="buttonSize-Small buttonEmphasis-Low buttonAppearance-Primary">${ICON.edit} Modifica</button>
-                                <button type="button" data-ref="modalBtnRemove" class="bt-miticko" data-mode="buttonSize-Small buttonEmphasis-Low buttonAppearance-Primary">${ICON.trash} Rimuovi</button>
+                                <button type="button" data-ref="modalBtnEdit" class="bt-miticko" data-mode="buttonAppearance-Secondary buttonSize-Medium buttonEmphasis-Low">${ICON.edit} Modifica</button>
+                                <button type="button" data-ref="modalBtnRemove" class="bt-miticko" data-mode="buttonAppearance-Secondary buttonSize-Medium buttonEmphasis-Low">${ICON.trash} Rimuovi</button>
                             </div>
                             <div class="mw-cart-total">
                                 <span class="mw-cart-total-label">Totale</span>
