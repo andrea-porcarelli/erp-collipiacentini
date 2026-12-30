@@ -331,11 +331,6 @@
         background: var(--background-global-paper2, #FAFAFA);
     }
 
-    @media (min-width: 768px) {
-        .time-slot {
-            padding: 12px 16px;
-        }
-    }
 
     .time-slot:hover {
         border-color: var(--primary-main, #007bff);
