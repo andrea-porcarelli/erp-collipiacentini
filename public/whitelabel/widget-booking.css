@@ -12,6 +12,7 @@
 
     .flatpickr-calendar .flatpickr-months, .flatpickr-wrapper {
         width: 100% !important;
+        margin-bottom: var(--spacing-l);
     }
 
     /* Disabilita i dropdown di mese e anno */

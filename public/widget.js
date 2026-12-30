@@ -97,10 +97,12 @@
         ticket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;vertical-align:middle"><path d="M2 9a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V9z"/><line x1="13" y1="5" x2="13" y2="19"/></svg>',
     };
 
+    const STEP_ICONS = { date: ICON.calendar, time: ICON.clock, visitors: ICON.user };
+
     const CUSTOM_STYLE = `
         :host { all: initial; display: block; width: 100%; font-family: 'Work Sans', system-ui, sans-serif; color: var(--text-main, #0d0d0d); }
         * { box-sizing: border-box; }
-        .mw-root { width: 100%; max-width: 520px; margin: 0 auto; padding: 8px; color: var(--text-main, #0d0d0d); background: var(--background-global-default, transparent); }
+        .mw-root { width: 100%; max-width: 520px; margin: 0 auto; padding: 8px; color: var(--text-main, #0d0d0d); }
 
         /* Progress dei 3 step: tre tracce 1fr uguali + connettori 8px. I bottoni devono
            riempire la cella (width:100% + justify-self:stretch) altrimenti si dimensionano
@@ -534,7 +536,7 @@
         }
 
         async init() {
-            this.shadow.innerHTML = '<div class="mw-loading" style="font-family:system-ui;padding:40px;text-align:center;color:#888">Caricamento widget Miticko…</div>';
+            this.shadow.innerHTML = '<div class="mw-loading" style="font-family:system-ui;padding:40px;text-align:center;color:#888">Caricamento disponibilità…</div>';
             await injectCssLinks(this.shadow);
 
             // Custom style per il widget (compat con host)
@@ -697,14 +699,33 @@
             this.refs.panels.forEach(p => p.style.display = p.dataset.panel === name ? '' : 'none');
         }
 
-        setStepButton(name, {enabled, done}) {
+        setStepButton(name, {enabled, done, label}) {
             const btn = this.q('[data-step="' + name + '"]');
             if (!btn) return;
             btn.disabled = !enabled;
             btn.classList.toggle('disabled', !enabled);
-            const appearance = done ? 'Primary' : (enabled ? 'Primary' : 'Disabled');
-            const emphasis = (enabled && !done) ? 'MediumLow' : 'High';
+            const appearance = enabled ? 'Primary' : 'Disabled';
+            const emphasis = !enabled ? 'High' : (done ? 'Medium' : 'MediumLow');
             btn.setAttribute('data-mode', 'buttonSize-Small buttonEmphasis-' + emphasis + ' buttonAppearance-' + appearance);
+            if (typeof label === 'string') {
+                btn.textContent = '';
+                const iconSvg = STEP_ICONS[name];
+                if (iconSvg) {
+                    const tpl = document.createElement('template');
+                    tpl.innerHTML = iconSvg;
+                    btn.appendChild(tpl.content.firstElementChild);
+                    btn.appendChild(document.createTextNode(' '));
+                }
+                btn.appendChild(document.createTextNode(label));
+            }
+        }
+
+        formatStepDate(iso) {
+            if (!iso) return '';
+            const d = new Date(iso + 'T00:00:00');
+            if (isNaN(d.getTime())) return iso;
+            const months = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+            return d.getDate() + ' ' + months[d.getMonth()] + ' ' + String(d.getFullYear()).slice(-2);
         }
 
         // STEP 1 ------------------------------------------------------------
@@ -722,6 +743,11 @@
                     minDate: 'today', static: true, disableMobile: true,
                     enable: days.length ? days : [],
                     onChange: (_, dateStr) => this.onDatePicked(dateStr),
+                    onReady: (_, __, fp) => {
+                        const mode = 'Light Desktop buttonEmphasis-Low buttonAppearance-Neutral';
+                        if (fp.prevMonthNav) fp.prevMonthNav.setAttribute('data-mode', mode);
+                        if (fp.nextMonthNav) fp.nextMonthNav.setAttribute('data-mode', mode);
+                    },
                 });
             } catch (e) { this.showError('Impossibile caricare le disponibilità: ' + e.message); }
         }
@@ -731,8 +757,8 @@
             this.state.date = dateStr;
             const info = this.state.availability[dateStr] || {};
             this.renderTimes(info.time_slots || []);
-            this.setStepButton('date', {enabled: true, done: true});
-            this.setStepButton('time', {enabled: true, done: false});
+            this.setStepButton('date', {enabled: true, done: true, label: this.formatStepDate(dateStr)});
+            this.setStepButton('time', {enabled: true, done: false, label: 'Orario'});
             this.showStep('time');
         }
 
@@ -795,7 +821,7 @@
                 row.querySelector('[data-act="inc"]').addEventListener('click', () => this.changeQty(v.id, +1));
                 this.refs.ticketQuantity.appendChild(row);
             });
-            this.setStepButton('time', {enabled: true, done: true});
+            this.setStepButton('time', {enabled: true, done: true, label: (this.state.time || '').slice(0, 5) || 'Orario'});
             this.setStepButton('visitors', {enabled: true, done: false});
             this.showStep('visitors');
         }
