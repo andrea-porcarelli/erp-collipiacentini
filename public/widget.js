@@ -430,7 +430,14 @@
             padding-top: 12px; border-top: 1px solid var(--border-default, #e6e6e6); margin-top: 4px;
         }
         .mw-cart-total-label, .mw-cart-total-amount {
-            font-size: 22px; font-weight: 600; color: var(--text-main, #0d0d0d);
+
+            color: var(--text-main, #0D0D0D);
+            /* Title */
+            font-family: var(--typography-web-title-font, "DM Sans");
+            font-size: var(--size, 24px);
+            font-style: normal;
+            font-weight: var(--weight, 600);
+            line-height: var(--line-height, 30px); /* 125% */
         }
 
         .mw-modal-actions {
@@ -438,6 +445,9 @@
             gap: 12px; margin-top: 20px;
         }
         .mw-modal-actions .bt-miticko { flex: 1; }
+        /* Riepilogo: "Torna al prodotto" adatta al contenuto, "Conferma biglietti" riempie lo spazio. */
+        .mw-modal-actions [data-ref="modalBtnBackWidget"] { flex: 0 0 auto; }
+        .mw-modal-actions [data-ref="modalBtnToCustomer"] { flex: 1 1 auto; }
 
         .mw-pay-summary {
             display: flex; justify-content: space-between; align-items: center;
@@ -522,10 +532,10 @@
                             </div>
                             <div class="mw-cart-tickets" data-ref="modalTickets"></div>
                             <div class="mw-cart-actions-inline">
-                                <button type="button" data-ref="modalBtnEdit" class="bt-miticko" data-mode="buttonAppearance-Secondary buttonSize-Medium buttonEmphasis-Low">${ICON.edit} Modifica</button>
-                                <button type="button" data-ref="modalBtnRemove" class="bt-miticko" data-mode="buttonAppearance-Secondary buttonSize-Medium buttonEmphasis-Low">${ICON.trash} Rimuovi</button>
+                                <button type="button" data-ref="modalBtnEdit" class="bt-miticko" data-mode="buttonAppearance-Secondary buttonSize-Medium buttonEmphasis-Low"><i class="fa fa-pen"></i> Modifica</button>
+                                <button type="button" data-ref="modalBtnRemove" class="bt-miticko" data-mode="buttonAppearance-Secondary buttonSize-Medium buttonEmphasis-Low"><i class="fa fa-trash-can"></i> Rimuovi</button>
                             </div>
-                            <div class="mw-cart-total">
+                            <div class="mw-cart-total" data-mode="typoTitle-Large">
                                 <span class="mw-cart-total-label">Totale</span>
                                 <span class="mw-cart-total-amount" data-ref="modalCartTotal"></span>
                             </div>
