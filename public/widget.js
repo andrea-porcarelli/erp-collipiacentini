@@ -23,11 +23,12 @@
         MITICKO_BASE + '/whitelabel/responsive.css',
         MITICKO_BASE + '/backoffice/vendor/flatpickr/flatpickr.min.css',
         MITICKO_BASE + '/whitelabel/widget-booking.css',
-        // Font Awesome Free: le icone categoria sono salvate come classi FA (es. "fa-regular fa-flag-swallowtail").
-        // Il kit JS (kit.fontawesome.com) sostituisce <i> con <svg> scansionando document e NON vede
-        // la Shadow DOM, quindi usiamo il webfont classico.
-        'https://use.fontawesome.com/releases/v6.5.1/css/all.css',
     ];
+
+    // Font Awesome: stesso kit usato dal whitelabel (contiene le icone Pro usate nelle categorie).
+    // Il kit JS inietta <style>/<link> in document.head; la Shadow DOM non le eredita, quindi
+    // le rispecchiamo manualmente dentro lo shadow (vedi mirrorFontAwesomeIntoShadow).
+    const FA_KIT_SRC = 'https://kit.fontawesome.com/0708d92bf1.js';
 
     const FLATPICKR_JS = [
         MITICKO_BASE + '/backoffice/vendor/flatpickr/flatpickr.min.js',
@@ -93,7 +94,55 @@
                 document.head.appendChild(headLink);
             }
         });
+        mountFontAwesome(shadowRoot);
         return Promise.all(promises);
+    }
+
+    // Font Awesome Kit: lo script bootstrapper inietta <style>/<link> in document.head, ma la
+    // Shadow DOM non li eredita. Carichiamo il kit nel main doc (idempotente) e usiamo un
+    // MutationObserver per clonare ogni foglio FA che appare in head dentro lo shadowRoot.
+    function mountFontAwesome(shadowRoot) {
+        if (!document.querySelector('script[src="' + FA_KIT_SRC + '"]')) {
+            const s = document.createElement('script');
+            s.src = FA_KIT_SRC;
+            s.crossOrigin = 'anonymous';
+            document.head.appendChild(s);
+        }
+
+        const mirrored = new WeakSet();
+        const isFaNode = node => {
+            if (!node || node.nodeType !== 1) return false;
+            if (node.tagName !== 'STYLE' && node.tagName !== 'LINK') return false;
+            // Match sugli attributi del kit e sugli URL fontawesome.com; copre sia webfont che svg mode.
+            const attrs = node.getAttributeNames().join(' ');
+            if (/\bdata-fa-|fontawesome/i.test(attrs)) return true;
+            const href = node.getAttribute('href') || '';
+            if (/fontawesome\.com|ka-f\.fontawesome|use\.fontawesome/i.test(href)) return true;
+            if (node.tagName === 'STYLE') {
+                const txt = (node.textContent || '').slice(0, 2000);
+                if (/font\s*awesome|fa-primary|fa-secondary|\.fa-|@font-face[\s\S]{0,200}FontAwesome/i.test(txt)) return true;
+            }
+            return false;
+        };
+        const mirror = node => {
+            if (mirrored.has(node)) return;
+            mirrored.add(node);
+            const clone = node.cloneNode(true);
+            shadowRoot.appendChild(clone);
+        };
+
+        document.head.querySelectorAll('style, link[rel="stylesheet"]').forEach(n => {
+            if (isFaNode(n)) mirror(n);
+        });
+
+        const observer = new MutationObserver(mutations => {
+            mutations.forEach(m => {
+                m.addedNodes.forEach(n => {
+                    if (isFaNode(n)) mirror(n);
+                });
+            });
+        });
+        observer.observe(document.head, { childList: true, subtree: false });
     }
 
     // ---------------------------------------------------------------------------
@@ -369,7 +418,13 @@
             padding-top: 10px; font-weight: 600; color: var(--text-main, #333);
         }
 
-        .mw-cart-actions-inline { display: flex; justify-content: flex-end; gap: 10px; }
+        .mw-cart-actions-inline {
+            display: flex;
+            justify-content:
+            flex-end;
+            gap: var(--spacing-s);
+            margin-bottom: var(--spacing-xl);
+        }
         .mw-cart-total {
             display: flex; justify-content: space-between; align-items: center;
             padding-top: 12px; border-top: 1px solid var(--border-default, #e6e6e6); margin-top: 4px;
