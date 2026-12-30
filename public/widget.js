@@ -222,8 +222,8 @@
             background: var(--brand-secondary-brand, #3948D3);
             color: var(--brand-secondary-onbrand, #FFF);
         }
-        .time-slots-grid .time { font-weight: 600; font-size: 15px; }
-        .time-slots-grid .availability { font-size: 11px; color: var(--text-secondary, #666); margin-top: 2px; }
+        .time-slots-grid .time { font-weight: 600; font-size: 15px; color: var(--brand-secondary-onbrand, #FFF) !important; }
+        .time-slots-grid .availability { font-size: 11px; color: var(--brand-secondary-onbrand, #FFF) !important; margin-top: 2px; }
 
         /* ---- Riepilogo nello step Visitatori (prima del Continua) ---- */
         .mw-visitors-total {
