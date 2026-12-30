@@ -170,11 +170,11 @@
                                 @php($defaultCountry = $countries->firstWhere('name', 'Italia') ?? $countries->first())
                                 <div class="form-grid-half">
                                     <div class="form-group">
-                                        <label for="country_id" id="country-label">Paese residenza<span class="required-asterisk">*</span></label>
                                         {{-- Wrapping .text-field + .text-field-container (come x-input): cosi' il select eredita
                                              padding/border/radius/background dal design system (public/backoffice/css/custom.css)
                                              ed e' visivamente identico agli altri input. --}}
                                         <div class="text-field" data-mode="textfieldSize-Medium textfieldAppearance-Resting">
+                                            <label for="country_id" id="country-label">Paese residenza<span class="required-asterisk">*</span></label>
                                             <div class="text-field-container country-select-wrapper">
                                                 <span class="fi fi-{{ $defaultCountry?->iso_code ?: 'xx' }} country-flag-badge" id="country-flag"></span>
                                                 <select name="country_id" id="country_id" required>

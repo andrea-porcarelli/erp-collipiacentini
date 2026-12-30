@@ -360,7 +360,6 @@
     .form-group {
         display: flex;
         flex-direction: column;
-        gap: var(--spacing-s);
     }
 
     .form-group label {
@@ -436,6 +435,11 @@
         border-radius: 2px;
         pointer-events: none;
         z-index: 1;
+    }
+    .text-field {
+        gap: var(--spacing-s);
+        display: flex;
+        flex-direction: column;
     }
 
     .country-select-wrapper select {
