@@ -232,19 +232,6 @@
         .form-grid-half > .form-group > .country-select-wrapper { min-width: 0; }
         .form-group input, .country-select-wrapper select { min-width: 0; max-width: 100%; }
 
-        /* Allinea la .country-select-wrapper select ai text-field del design system.
-           !important e' necessario perche' cart.css ha stessa specificita' e l'ordine di
-           caricamento nel browser puo' invertirsi (link async). */
-        .country-select-wrapper select {
-            padding: var(--text-field-paddingvertical, 12px) 40px var(--text-field-paddingvertical, 12px) 48px !important;
-            border-radius: var(--text-field-borderradius, 8px) !important;
-            border: var(--text-field-empty-borderwidth, 1px) solid var(--text-field-empty-border, #e6e6e6) !important;
-            background-color: var(--text-field-empty-background, #fff) !important;
-            color: var(--text-field-empty-icon, var(--text-main, #0d0d0d)) !important;
-            font-family: var(--typography-web-body-font, 'DM Sans'), sans-serif !important;
-            font-size: var(--text-field-fontsize, 16px) !important;
-            line-height: var(--text-field-lineheight, 22px) !important;
-        }
         .mw-consent { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text-secondary, #666); }
         .mw-consent input { margin-top: 3px; }
         .mw-consent .consent-text { line-height: 1.4; }
@@ -1541,8 +1528,14 @@
             label.dataset.privateLabel = 'Paese residenza';
             label.dataset.businessLabel = 'Paese sede legale';
 
+            // Wrapping .text-field + .text-field-container (come x-input): il select eredita
+            // padding/border/radius/background dal design system (custom.css), identico agli input.
+            const textField = document.createElement('div');
+            textField.className = 'text-field';
+            textField.setAttribute('data-mode', 'textfieldSize-Medium textfieldAppearance-Resting');
+
             const wrap = document.createElement('div');
-            wrap.className = 'country-select-wrapper';
+            wrap.className = 'text-field-container country-select-wrapper';
 
             const italia = (this.state.countries || []).find(c => c.name === 'Italia');
             const defaultCountry = italia || (this.state.countries || [])[0] || null;
@@ -1578,8 +1571,9 @@
 
             wrap.appendChild(flag);
             wrap.appendChild(select);
+            textField.appendChild(wrap);
             group.appendChild(label);
-            group.appendChild(wrap);
+            group.appendChild(textField);
             return group;
         }
 

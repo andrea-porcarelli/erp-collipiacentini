@@ -437,13 +437,16 @@
 
     .country-select-wrapper select {
         width: 100%;
-        padding: 14px 40px 14px 48px;
-        border: 1px solid var(--neutral-grey-10, #E6E6E6);
-        border-radius: 12px;
-        font-family: var(--font-font-2, "DM Sans"), sans-serif;
-        font-size: var(--typography-body-size-medium, 16px);
-        color: var(--text-main, #0D0D0D);
-        background-color: #FFFFFF;
+        /* Allineato ai text-field Miticko (vedi .form-group input): stessi token di padding,
+           radius, bordo, background e colore. 40px/48px laterali per flag + chevron. */
+        padding: var(--text-field-paddingvertical, 12px) 40px var(--text-field-paddingvertical, 12px) 48px;
+        border: var(--text-field-empty-borderwidth, 1px) solid var(--text-field-empty-border, #4D4D4D);
+        border-radius: var(--text-field-borderradius, 0);
+        background-color: var(--text-field-empty-background, #0D0D0D);
+        color: var(--text-field-empty-icon, #0D0D0D);
+        font-family: var(--typography-web-body-font, Montserrat);
+        font-size: var(--size, 16px);
+        line-height: var(--line-height, 22px);
         cursor: pointer;
         appearance: none;
         -webkit-appearance: none;

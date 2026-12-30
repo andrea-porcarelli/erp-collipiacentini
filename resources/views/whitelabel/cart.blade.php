@@ -171,16 +171,21 @@
                                 <div class="form-grid-half">
                                     <div class="form-group">
                                         <label for="country_id" id="country-label">Paese residenza<span class="required-asterisk">*</span></label>
-                                        <div class="country-select-wrapper">
-                                            <span class="fi fi-{{ $defaultCountry?->iso_code ?: 'xx' }} country-flag-badge" id="country-flag"></span>
-                                            <select name="country_id" id="country_id" required>
-                                                <option value="" data-iso="">— seleziona —</option>
-                                                @foreach($countries as $country)
-                                                    <option value="{{ $country->id }}"
-                                                            data-iso="{{ $country->iso_code ?: '' }}"
-                                                            @if($country->id === $defaultCountry?->id) selected @endif>{{ $country->name }}</option>
-                                                @endforeach
-                                            </select>
+                                        {{-- Wrapping .text-field + .text-field-container (come x-input): cosi' il select eredita
+                                             padding/border/radius/background dal design system (public/backoffice/css/custom.css)
+                                             ed e' visivamente identico agli altri input. --}}
+                                        <div class="text-field" data-mode="textfieldSize-Medium textfieldAppearance-Resting">
+                                            <div class="text-field-container country-select-wrapper">
+                                                <span class="fi fi-{{ $defaultCountry?->iso_code ?: 'xx' }} country-flag-badge" id="country-flag"></span>
+                                                <select name="country_id" id="country_id" required>
+                                                    <option value="" data-iso="">— seleziona —</option>
+                                                    @foreach($countries as $country)
+                                                        <option value="{{ $country->id }}"
+                                                                data-iso="{{ $country->iso_code ?: '' }}"
+                                                                @if($country->id === $defaultCountry?->id) selected @endif>{{ $country->name }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
                                         </div>
                                     </div>
 
