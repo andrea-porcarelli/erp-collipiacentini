@@ -410,7 +410,7 @@
             </div>
 
             <dialog class="mw-modal-overlay" data-ref="modalOverlay">
-                <div class="mw-modal" data-ref="modal">
+                <div class="mw-modal" data-ref="modal" data-mode="cardTitle-Large cardSize-Medium cardAppearance-White">
                     <button type="button" class="mw-modal-close" data-ref="modalClose" aria-label="Chiudi">${ICON.close}</button>
 
                     <div class="mw-modal-steps" data-ref="modalProgress">
