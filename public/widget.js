@@ -23,6 +23,12 @@
         MITICKO_BASE + '/whitelabel/responsive.css',
         MITICKO_BASE + '/backoffice/vendor/flatpickr/flatpickr.min.css',
         MITICKO_BASE + '/whitelabel/widget-booking.css',
+        // Stili del carrello whitelabel (estratti da cart.blade.php): includono
+        // customer-type-switch, form-row/form-group, country-select-wrapper, ecc.
+        // Servono per avere nel widget gli stessi componenti/token della pagina /cart.
+        MITICKO_BASE + '/whitelabel/cart.css',
+        // Flag icons per il badge bandiera dentro il country-select-wrapper.
+        MITICKO_BASE + '/whitelabel/vendor/flag-icons/css/flag-icons.min.css',
     ];
 
     // Font Awesome: stesso kit usato dal whitelabel (contiene le icone Pro usate nelle categorie).
@@ -216,46 +222,6 @@
             background: var(--text-field-focus-background, var(--text-field-empty-background, #ffffff));
         }
         .mw-field.required label::after { content: " *"; color: var(--error, #b32d2e); }
-        .mw-field select {
-            padding: 10px 12px;
-            border: var(--text-field-empty-borderwidth, 1px) solid var(--text-field-empty-border, #e6e6e6);
-            background: var(--text-field-empty-background, #ffffff);
-            color: var(--text-main, #0d0d0d);
-            border-radius: var(--text-field-borderradius, 8px);
-            font-family: 'DM Sans', sans-serif; font-size: 14px;
-        }
-
-        /* Switch Privato/Azienda nello step Dati — allineato a .customer-type-switch del whitelabel */
-        .mw-customer-type-switch {
-            display: inline-flex; gap: 0; margin-bottom: 16px;
-            padding: 4px;
-            background: var(--background-global-paper2, #fafafa);
-            border: 1px solid var(--border-default, #e6e6e6);
-            border-radius: 999px;
-        }
-        .mw-customer-type-switch label {
-            display: inline-flex; align-items: center; justify-content: center;
-            padding: 6px 16px; border-radius: 999px; cursor: pointer;
-            font-family: 'DM Sans', sans-serif; font-size: 14px;
-            color: var(--text-secondary, #666);
-        }
-        .mw-customer-type-switch input[type="radio"] { display: none; }
-        .mw-customer-type-switch input[type="radio"]:checked + span {
-            background: var(--brand-primary-brand, #2A3493);
-            color: var(--brand-primary-onbrand, #fff);
-            padding: 6px 16px; border-radius: 999px;
-            margin: -6px -16px; /* pareggia il padding del label */
-        }
-
-        /* Griglia a 2 colonne per i campi affiancati (es. CAP/Città, Paese + cellulare…) */
-        .mw-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .mw-form-row > .mw-field { margin-bottom: 0; }
-        .mw-form-row + .mw-field { margin-top: 12px; }
-        .mw-field.mw-field-full { grid-column: 1 / -1; }
-
-        /* Visibilita' condizionale basata sul tipo cliente */
-        form[data-ref="modalCustomerForm"]:not(.is-business) .business-only { display: none !important; }
-        form[data-ref="modalCustomerForm"].is-business .private-only { display: none !important; }
         .mw-consent { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text-secondary, #666); }
         .mw-consent input { margin-top: 3px; }
         .mw-consent .consent-text { line-height: 1.4; }
@@ -593,14 +559,17 @@
 
                     <div class="mw-modal-panel" data-modal-panel="customer" style="display:none">
                         <form data-ref="modalCustomerForm">
-                            <div class="mw-cart-card">
-                                <div class="mw-cart-header">
-                                    <h3>Inserisci i tuoi dati</h3>
-                                    <p>i dati richiesti sono solo quelli necessari per questo prodotto</p>
+                            <!-- Allineato a x-card del whitelabel: card-miticko + card-header + card-body con token design-system. -->
+                            <div class="card-miticko cart-card step-card" data-mode="cardTitle-Medium cardSize-Medium cardAppearance-White">
+                                <div class="card-header">
+                                    <h2 class="mb-0">Inserisci i tuoi dati</h2>
+                                    <p class="mt-spacing-m">per alcuni prodotti serve emettere la fattura, assicurati che i dati siano corretti</p>
                                 </div>
-                                <div data-ref="modalCustomerFields"></div>
-                                <div data-ref="modalConsents"></div>
+                                <div class="card-body">
+                                    <div data-ref="modalCustomerFields"></div>
+                                </div>
                             </div>
+                            <div class="consents-block" data-ref="modalConsents"></div>
                             <div class="mw-modal-actions">
                                 <button type="button" data-ref="modalBtnBackSummary" class="bt-miticko" data-mode="buttonSize-Medium buttonEmphasis-Low buttonAppearance-Primary">indietro</button>
                                 <button type="submit" data-ref="modalBtnToPayment" class="bt-miticko" data-mode="buttonSize-Medium buttonEmphasis-High buttonAppearance-Primary">Conferma dati</button>
@@ -1089,15 +1058,18 @@
         }
 
         // STEP 4 (dentro la modale) ----------------------------------------
-        // Allineato a whitelabel/cart.blade.php: toggle Privato/Azienda,
-        // campi fissi (nome, cognome, email, cap, citta, paese), campi dinamici
-        // del prodotto (phone, address, birth_date, tax_code) e campi business-only
-        // (Partita IVA, Codice SDI oppure PEC) collocati rispetto al tax_code.
+        // Replica 1:1 il markup di whitelabel/cart.blade.php step Dati.
+        // Classi e data-mode seguono il design system Miticko (card-miticko,
+        // text-field, form-group, customer-type-switch, country-select-wrapper...).
+        // Gli stili vivono in public/whitelabel/cart.css, condivisi fra pagina /cart e widget.
         renderCustomerStep() {
             const fieldsContainer = this.refs.modalCustomerFields;
             fieldsContainer.textContent = '';
+            // Classe `customer-form` sul form -> le regole .customer-form.is-business
+            // di cart.css diventano attive quando applyCustomerType aggiunge is-business.
+            this.refs.modalCustomerForm.classList.add('customer-form');
 
-            // Mapping chiave backend -> colonna cart + tipo input.
+            // Mapping chiave backend -> colonna cart + tipo input + label, come in cart.blade.php.
             const fieldSpec = {
                 phone:      {column: 'phone',       type: 'tel',  label: 'Cellulare'},
                 tax_code:   {column: 'fiscal_code', type: 'text', label: 'Codice fiscale'},
@@ -1108,38 +1080,47 @@
             const productCustomerFields = (this.state.product.customer_fields || []).map(f => ({
                 key: f.key,
                 spec: fieldSpec[f.key] || null,
-                label: f.label || (fieldSpec[f.key]?.label) || f.key,
+                label: (fieldSpec[f.key]?.label) || f.label || f.key,
                 required: !!f.required,
             })).filter(f => f.spec);
             const hasTaxCode = productCustomerFields.some(f => f.key === 'tax_code');
 
-            const makeField = ({name, label, type, required, scope, full, extraClass}) => {
-                const div = document.createElement('div');
-                const classes = ['mw-field'];
-                if (required) classes.push('required');
+            const makeField = ({name, label, type, required, scope, full, id}) => {
+                const group = document.createElement('div');
+                const classes = ['form-group'];
                 if (scope) classes.push(scope);
-                if (full) classes.push('mw-field-full');
-                if (extraClass) classes.push(extraClass);
-                div.className = classes.join(' ');
+                if (full) classes.push('form-group-full');
+                group.className = classes.join(' ');
+                if (id) group.id = id;
                 const lbl = document.createElement('label');
+                lbl.setAttribute('for', name);
                 lbl.textContent = label;
-                const input = document.createElement('input');
-                input.type = type;
-                input.name = name;
                 if (required) {
-                    input.required = true;
-                    input.dataset.wasRequired = '1';
+                    const ast = document.createElement('span');
+                    ast.className = 'required-asterisk';
+                    ast.textContent = '*';
+                    lbl.appendChild(ast);
                 }
-                div.appendChild(lbl);
-                div.appendChild(input);
-                return div;
+                const input = document.createElement('input');
+                input.type = type; input.name = name; input.id = name;
+                if (required) { input.required = true; input.dataset.wasRequired = '1'; }
+                group.appendChild(lbl);
+                group.appendChild(input);
+                return group;
             };
 
-            // Switch Privato / Azienda ----------------------------------------
+            // Wrapper: .cart-item come su cart.blade.php, dentro il card-body che
+            // viene gia' predisposto dal template della modale (mw-cart-card).
+            const cartItem = document.createElement('div');
+            cartItem.className = 'cart-item';
+            cartItem.setAttribute('data-mode', 'typoBody-Medium');
+
+            // Switch Privato / Azienda
             const switchWrap = document.createElement('div');
-            switchWrap.className = 'mw-customer-type-switch';
+            switchWrap.className = 'customer-type-switch';
             [['private', 'Privato', true], ['business', 'Azienda', false]].forEach(([value, text, checked]) => {
                 const l = document.createElement('label');
+                l.className = 'customer-type-option';
                 const r = document.createElement('input');
                 r.type = 'radio'; r.name = 'customer_type'; r.value = value;
                 if (checked) r.checked = true;
@@ -1147,32 +1128,32 @@
                 l.appendChild(r); l.appendChild(s);
                 switchWrap.appendChild(l);
             });
-            fieldsContainer.appendChild(switchWrap);
+            cartItem.appendChild(switchWrap);
 
-            // Nome / Cognome -----------------------------------------------
+            // Nome / Cognome (form-row)
             const nameRow = document.createElement('div');
-            nameRow.className = 'mw-form-row';
-            const nameField = makeField({name: 'name', label: 'Nome', type: 'text', required: true});
+            nameRow.className = 'form-row'; nameRow.id = 'name-row';
+            const nameField = makeField({name: 'name', label: 'Nome', type: 'text', required: true, id: 'name-group'});
             nameField.dataset.privateLabel = 'Nome';
             nameField.dataset.businessLabel = 'Nome azienda';
-            const surnameField = makeField({name: 'surname', label: 'Cognome', type: 'text', required: true, scope: 'private-only'});
+            const surnameField = makeField({name: 'surname', label: 'Cognome', type: 'text', required: true, scope: 'private-only', id: 'surname-group'});
             nameRow.appendChild(nameField);
             nameRow.appendChild(surnameField);
-            fieldsContainer.appendChild(nameRow);
+            cartItem.appendChild(nameRow);
 
-            // Email ---------------------------------------------------------
-            fieldsContainer.appendChild(makeField({name: 'email', label: 'Email', type: 'email', required: true}));
+            // Email (form-group singolo)
+            cartItem.appendChild(makeField({name: 'email', label: 'Email', type: 'email', required: true}));
 
-            // CAP / Citta ---------------------------------------------------
+            // CAP / Citta (form-row)
             const addrRow = document.createElement('div');
-            addrRow.className = 'mw-form-row';
+            addrRow.className = 'form-row';
             addrRow.appendChild(makeField({name: 'zip_code', label: 'CAP', type: 'text', required: true}));
             addrRow.appendChild(makeField({name: 'city', label: 'Città', type: 'text', required: true}));
-            fieldsContainer.appendChild(addrRow);
+            cartItem.appendChild(addrRow);
 
-            // Paese (select) + campi dinamici -------------------------------
+            // Paese + campi dinamici in form-grid-half (Partita IVA / SDI PEC full-width business-only)
             const grid = document.createElement('div');
-            grid.className = 'mw-form-row';
+            grid.className = 'form-grid-half';
             grid.appendChild(this.buildCountryField());
 
             productCustomerFields.forEach(f => {
@@ -1184,66 +1165,58 @@
                     grid.appendChild(makeField({name: 'sdi_pec', label: 'Codice SDI oppure PEC', type: 'text', scope: 'business-only', full: true, required: true}));
                 }
             });
-
             if (!hasTaxCode) {
                 grid.appendChild(makeField({name: 'vat_number', label: 'Partita IVA', type: 'text', scope: 'business-only', full: true, required: true}));
                 grid.appendChild(makeField({name: 'sdi_pec', label: 'Codice SDI oppure PEC', type: 'text', scope: 'business-only', full: true, required: true}));
             }
-            fieldsContainer.appendChild(grid);
+            cartItem.appendChild(grid);
+
+            fieldsContainer.appendChild(cartItem);
 
             this.wireCustomerTypeToggle();
 
             const consentsContainer = this.refs.modalConsents;
             consentsContainer.textContent = '';
             const partnerConsents = this.state.product.consents || [];
+            // Markup form-group + checkbox-label + consent-text, identico a cart.blade.php.
+            const makeConsent = ({name, required, html, text, consentCode}) => {
+                const g = document.createElement('div');
+                g.className = 'form-group';
+                const lbl = document.createElement('label');
+                lbl.className = 'checkbox-label';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                if (name) cb.name = name;
+                if (required) cb.required = true;
+                if (consentCode) cb.dataset.consent = consentCode;
+                const span = document.createElement('span');
+                span.className = 'consent-text';
+                if (html) span.innerHTML = sanitizeConsentHtml(html);
+                else span.textContent = text || '';
+                lbl.appendChild(cb);
+                lbl.appendChild(span);
+                g.appendChild(lbl);
+                return g;
+            };
             if (partnerConsents.length > 0) {
-                // Stesso set del funnel whitelabel: label HTML completo dal
-                // `content` del PartnerConsent, fallback a `name` se mancante.
                 partnerConsents.forEach(c => {
-                    const label = document.createElement('label');
-                    label.className = 'mw-consent';
-                    const input = document.createElement('input');
-                    input.type = 'checkbox';
-                    input.dataset.consent = c.code || '';
-                    if (c.required) input.required = true;
-                    const span = document.createElement('span');
-                    span.className = 'consent-text';
-                    if (c.content) {
-                        span.innerHTML = sanitizeConsentHtml(c.content);
-                    } else {
-                        span.textContent = (c.name || '') + (c.required ? ' *' : '');
-                    }
-                    label.appendChild(input);
-                    label.appendChild(span);
-                    consentsContainer.appendChild(label);
+                    consentsContainer.appendChild(makeConsent({
+                        required: !!c.required,
+                        consentCode: c.code || '',
+                        html: c.content || null,
+                        text: (c.name || '') + (c.required ? ' *' : ''),
+                    }));
                 });
             } else {
-                // Fallback allineato a whitelabel/cart.blade.php quando il
-                // partner non ha consensi (consents_enabled=false o lista vuota).
-                const privacyLabel = document.createElement('label');
-                privacyLabel.className = 'mw-consent';
-                const privacyInput = document.createElement('input');
-                privacyInput.type = 'checkbox';
-                privacyInput.name = 'privacy_accepted';
-                privacyInput.required = true;
-                const privacySpan = document.createElement('span');
-                privacySpan.className = 'consent-text';
-                privacySpan.innerHTML = sanitizeConsentHtml('Accetto la <a href="#" target="_blank">Privacy Policy</a>');
-                privacyLabel.appendChild(privacyInput);
-                privacyLabel.appendChild(privacySpan);
-                consentsContainer.appendChild(privacyLabel);
-
-                const newsLabel = document.createElement('label');
-                newsLabel.className = 'mw-consent';
-                const newsInput = document.createElement('input');
-                newsInput.type = 'checkbox';
-                newsInput.name = 'newsletter';
-                const newsSpan = document.createElement('span');
-                newsSpan.className = 'consent-text';
-                newsSpan.textContent = 'Desidero ricevere comunicazioni commerciali';
-                newsLabel.appendChild(newsInput);
-                newsLabel.appendChild(newsSpan);
-                consentsContainer.appendChild(newsLabel);
+                consentsContainer.appendChild(makeConsent({
+                    name: 'privacy_accepted',
+                    required: true,
+                    html: 'Accetto la <a href="#" target="_blank">Privacy Policy</a>',
+                }));
+                consentsContainer.appendChild(makeConsent({
+                    name: 'newsletter',
+                    text: 'Desidero ricevere comunicazioni commerciali',
+                }));
             }
         }
 
@@ -1521,56 +1494,107 @@
         }
 
         buildCountryField() {
-            const div = document.createElement('div');
-            div.className = 'mw-field required';
+            // Replica di form-group > label + country-select-wrapper (span.fi + select)
+            // di cart.blade.php riga 171-184.
+            const group = document.createElement('div');
+            group.className = 'form-group';
+
             const label = document.createElement('label');
-            label.id = 'mw-country-label';
+            label.setAttribute('for', 'country_id');
+            label.id = 'country-label';
             label.textContent = 'Paese residenza';
+            const ast = document.createElement('span');
+            ast.className = 'required-asterisk';
+            ast.textContent = '*';
+            label.appendChild(ast);
+            // dataset per il toggle private<->business label
             label.dataset.privateLabel = 'Paese residenza';
             label.dataset.businessLabel = 'Paese sede legale';
+
+            const wrap = document.createElement('div');
+            wrap.className = 'country-select-wrapper';
+
+            const italia = (this.state.countries || []).find(c => c.name === 'Italia');
+            const defaultCountry = italia || (this.state.countries || [])[0] || null;
+
+            const flag = document.createElement('span');
+            flag.id = 'country-flag';
+            const defaultIso = (defaultCountry?.iso_code || '').toLowerCase();
+            flag.className = 'fi country-flag-badge fi-' + (defaultIso || 'xx');
+            if (!defaultIso) flag.style.visibility = 'hidden';
+
             const select = document.createElement('select');
-            select.name = 'country_id';
-            select.required = true;
-            select.dataset.wasRequired = '1';
+            select.name = 'country_id'; select.id = 'country_id';
+            select.required = true; select.dataset.wasRequired = '1';
+
             const placeholder = document.createElement('option');
             placeholder.value = ''; placeholder.textContent = '— seleziona —';
+            placeholder.dataset.iso = '';
             select.appendChild(placeholder);
-            const italia = (this.state.countries || []).find(c => c.name === 'Italia');
             (this.state.countries || []).forEach(c => {
                 const o = document.createElement('option');
                 o.value = c.id; o.textContent = c.name;
-                if (italia && c.id === italia.id) o.selected = true;
+                o.dataset.iso = c.iso_code || '';
+                if (defaultCountry && c.id === defaultCountry.id) o.selected = true;
                 select.appendChild(o);
             });
-            div.appendChild(label);
-            div.appendChild(select);
-            return div;
+
+            // Sync bandiera al cambio selezione (identico a cart.blade.php 1123-1134)
+            select.addEventListener('change', () => {
+                const iso = (select.selectedOptions[0]?.dataset.iso || '').toLowerCase();
+                flag.className = 'fi country-flag-badge fi-' + (iso || 'xx');
+                flag.style.visibility = iso ? '' : 'hidden';
+            });
+
+            wrap.appendChild(flag);
+            wrap.appendChild(select);
+            group.appendChild(label);
+            group.appendChild(wrap);
+            return group;
         }
 
         wireCustomerTypeToggle() {
+            // Allineato a cart.blade.php applyCustomerType (riga 1083-1115).
             const form = this.refs.modalCustomerForm;
             if (!form) return;
             const applyType = (type) => {
                 const isBusiness = type === 'business';
                 form.classList.toggle('is-business', isBusiness);
 
-                // Label dinamica Nome <-> Nome azienda
-                form.querySelectorAll('.mw-field[data-private-label][data-business-label]').forEach(group => {
+                // Label dinamica Nome <-> Nome azienda sui form-group con data-private-label/business-label
+                form.querySelectorAll('.form-group[data-private-label][data-business-label]').forEach(group => {
                     const lbl = group.querySelector('label');
                     if (!lbl) return;
-                    lbl.textContent = isBusiness ? group.dataset.businessLabel : group.dataset.privateLabel;
+                    const newText = isBusiness ? group.dataset.businessLabel : group.dataset.privateLabel;
+                    // Preserva asterisco se presente
+                    const hasAst = lbl.querySelector('.required-asterisk');
+                    lbl.textContent = newText;
+                    if (hasAst) {
+                        const ast = document.createElement('span');
+                        ast.className = 'required-asterisk'; ast.textContent = '*';
+                        lbl.appendChild(ast);
+                    }
                 });
-                const countryLbl = form.querySelector('#mw-country-label');
+                // Label paese residenza / sede legale (identico a cart.blade.php 1097-1101)
+                const countryLbl = form.querySelector('#country-label');
                 if (countryLbl) {
-                    countryLbl.textContent = isBusiness ? countryLbl.dataset.businessLabel : countryLbl.dataset.privateLabel;
+                    countryLbl.textContent = isBusiness ? 'Paese sede legale' : 'Paese residenza';
+                    const ast = document.createElement('span');
+                    ast.className = 'required-asterisk'; ast.textContent = '*';
+                    countryLbl.appendChild(ast);
                 }
 
-                // required dinamico: gli input nascosti non devono bloccare il submit
+                // required dinamico (identico a cart.blade.php 1104-1114)
                 form.querySelectorAll('.private-only input, .private-only select').forEach(el => {
-                    el.required = !isBusiness && el.dataset.wasRequired === '1';
+                    if (isBusiness) {
+                        if (el.required) el.dataset.wasRequired = '1';
+                        el.required = false;
+                    } else if (el.dataset.wasRequired === '1') {
+                        el.required = true;
+                    }
                 });
                 form.querySelectorAll('.business-only input, .business-only select').forEach(el => {
-                    el.required = isBusiness && el.dataset.wasRequired === '1';
+                    el.required = isBusiness;
                 });
             };
             form.querySelectorAll('input[name="customer_type"]').forEach(r => {
