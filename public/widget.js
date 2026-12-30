@@ -280,8 +280,12 @@
         .mw-modal {
             background: var(--background-global-paper1, #fff);
             color: var(--text-main, #0d0d0d);
-            border-radius: 12px; width: 100%; max-width: 640px;
-            box-shadow: 0 20px 60px rgba(0,0,0,.3); padding: 20px 24px 24px;
+            border-radius: var(--card-border-radius, 24px);
+            border: var(--card-border-width, 1px) solid var(--card-border-color, #F2F2F2);
+            width: 100%;
+            max-width: 640px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.3);
+            padding: padding: var(--card-padding, 24px);;
             position: relative;
         }
         .mw-modal-close {
