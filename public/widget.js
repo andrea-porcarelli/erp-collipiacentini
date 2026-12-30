@@ -1111,9 +1111,14 @@
 
             // Wrapper: .cart-item come su cart.blade.php, dentro il card-body che
             // viene gia' predisposto dal template della modale (mw-cart-card).
+            // textfieldAppearance-Resting serve a risolvere le CSS variables
+            // --text-field-empty-background / --text-field-empty-icon di Miticko.css:
+            // senza quel data-mode gli input cadono sul fallback #0D0D0D (nero su nero).
+            // Sul whitelabel il risultato e' lo stesso perche' <x-input> appende il data-mode
+            // sul wrapper .text-field; qui lo mettiamo sull'antenato .cart-item.
             const cartItem = document.createElement('div');
             cartItem.className = 'cart-item';
-            cartItem.setAttribute('data-mode', 'typoBody-Medium');
+            cartItem.setAttribute('data-mode', 'typoBody-Medium textfieldSize-Medium textfieldAppearance-Resting');
 
             // Switch Privato / Azienda
             const switchWrap = document.createElement('div');

@@ -306,7 +306,7 @@
     }
 
     .customer-type-option input[type="radio"]:checked {
-        border-color: var(--primary-brand, #D24600);
+        border-color: var(--brand-primary-brandtext, #D24600);
     }
 
     .customer-type-option input[type="radio"]:checked::after {
@@ -318,7 +318,7 @@
         width: 10px;
         height: 10px;
         border-radius: 50%;
-        background: var(--primary-brand, #D24600);
+        background: var(--brand-primary-brandtext, #D24600);
     }
 
     .customer-form.is-business .private-only,
