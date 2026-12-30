@@ -364,10 +364,14 @@
     }
 
     .form-group label {
-        font-family: var(--font-font-2, "DM Sans"), sans-serif;
-        font-size: var(--typography-body-size-small, 14px);
-        font-weight: var(--typography-body-weight-medium, 500);
+
         color: var(--text-main, #0D0D0D);
+        /* Title */
+        font-family: var(--typography-web-title-font, "DM Sans");
+        font-size: var(--size, 14px);
+        font-style: normal;
+        font-weight: var(--weight, 700);
+        line-height: var(--line-height, 18px); /* 128.571% */
     }
 
     .form-group input[type="text"],

@@ -232,15 +232,18 @@
         .form-grid-half > .form-group > .country-select-wrapper { min-width: 0; }
         .form-group input, .country-select-wrapper select { min-width: 0; max-width: 100%; }
 
-        /* Allinea la .country-select-wrapper select ai text-field del design system:
-           stesse padding, border-radius e colori del token Miticko invece dei 14px/12px/E6E6E6
-           hardcoded in cart.css. Mantiene chevron e padding-left per il flag badge. */
+        /* Allinea la .country-select-wrapper select ai text-field del design system.
+           !important e' necessario perche' cart.css ha stessa specificita' e l'ordine di
+           caricamento nel browser puo' invertirsi (link async). */
         .country-select-wrapper select {
-            padding: var(--text-field-paddingvertical, 12px) 40px var(--text-field-paddingvertical, 12px) 48px;
-            border-radius: var(--text-field-borderradius, 8px);
-            border: var(--text-field-empty-borderwidth, 1px) solid var(--text-field-empty-border, #e6e6e6);
-            background-color: var(--text-field-empty-background, #fff);
-            color: var(--text-field-empty-icon, var(--text-main, #0d0d0d));
+            padding: var(--text-field-paddingvertical, 12px) 40px var(--text-field-paddingvertical, 12px) 48px !important;
+            border-radius: var(--text-field-borderradius, 8px) !important;
+            border: var(--text-field-empty-borderwidth, 1px) solid var(--text-field-empty-border, #e6e6e6) !important;
+            background-color: var(--text-field-empty-background, #fff) !important;
+            color: var(--text-field-empty-icon, var(--text-main, #0d0d0d)) !important;
+            font-family: var(--typography-web-body-font, 'DM Sans'), sans-serif !important;
+            font-size: var(--text-field-fontsize, 16px) !important;
+            line-height: var(--text-field-lineheight, 22px) !important;
         }
         .mw-consent { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text-secondary, #666); }
         .mw-consent input { margin-top: 3px; }
@@ -1114,6 +1117,7 @@
                 if (id) group.id = id;
                 const lbl = document.createElement('label');
                 lbl.setAttribute('for', name);
+                lbl.setAttribute('data-mode', 'typoTitle-Small');
                 lbl.textContent = label;
                 if (required) {
                     const ast = document.createElement('span');
@@ -1526,6 +1530,7 @@
 
             const label = document.createElement('label');
             label.setAttribute('for', 'country_id');
+            label.setAttribute('data-mode', 'typoTitle-Small');
             label.id = 'country-label';
             label.textContent = 'Paese residenza';
             const ast = document.createElement('span');
