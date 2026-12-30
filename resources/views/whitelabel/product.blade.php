@@ -322,7 +322,7 @@
     }
 
     .time-slot {
-        padding: 12px 8px;
+        padding: var(--spacing-m);
         border: 1px solid var(--background-global-paper2, #E6E6E6);
         text-align: center;
         cursor: pointer;

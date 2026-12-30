@@ -210,21 +210,25 @@
             gap: 8px;
         }
         .time-slots-grid .time-slot {
-            padding: 10px 8px;
-            border: 1px solid var(--border-default, #e6e6e6);
-            border-radius: 8px;
+            padding: var(--spacing-m);
+            border: 1px solid var(--background-global-paper2, #E6E6E6);
             text-align: center;
             cursor: pointer;
-            background: var(--background-global-paper1, #fff);
+            transition: all 0.2s ease;
+            border-radius: var(--border-radius-s, 8px);
+            background: var(--background-global-paper2, #FAFAFA);
         }
         .time-slots-grid .time-slot.selected {
             border-radius: var(--border-radius-s, 8px);
             background: var(--brand-secondary-brand, #3948D3);
             color: var(--brand-secondary-onbrand, #FFF);
         }
-        .time-slots-grid .time { font-weight: 600; font-size: 15px; color: var(--brand-secondary-onbrand, #FFF) !important; }
-        .time-slots-grid .availability { font-size: 11px; color: var(--brand-secondary-onbrand, #FFF) !important; margin-top: 2px; }
+        .time-slots-grid .time { font-weight: 600; font-size: 15px;  }
+        .time-slots-grid .availability { font-size: 11px;  margin-top: 2px; }
 
+        .time-slots-grid .time-slot.selected .time,  .time-slots-grid .time-slot.selected .availability {
+           color: var(--brand-secondary-onbrand, #FFF) !important;
+        }
         /* ---- Riepilogo nello step Visitatori (prima del Continua) ---- */
         .mw-visitors-total {
             display: flex; justify-content: space-between; align-items: center;
