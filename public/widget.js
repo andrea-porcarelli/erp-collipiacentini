@@ -1098,12 +1098,20 @@
             const hasTaxCode = productCustomerFields.some(f => f.key === 'tax_code');
 
             const makeField = ({name, label, type, required, scope, full, id}) => {
+                // Gerarchia identica a <x-input>: form-group > text-field > (label + text-field-container > input).
+                // Il data-mode su .text-field risolve le CSS variables --text-field-* dal design system,
+                // cosi' padding/border/background/radius dell'input coincidono con /cart.
                 const group = document.createElement('div');
                 const classes = ['form-group'];
                 if (scope) classes.push(scope);
                 if (full) classes.push('form-group-full');
                 group.className = classes.join(' ');
                 if (id) group.id = id;
+
+                const textField = document.createElement('div');
+                textField.className = 'text-field';
+                textField.setAttribute('data-mode', 'textfieldSize-Medium textfieldAppearance-Resting');
+
                 const lbl = document.createElement('label');
                 lbl.setAttribute('for', name);
                 lbl.setAttribute('data-mode', 'typoTitle-Small');
@@ -1114,11 +1122,19 @@
                     ast.textContent = '*';
                     lbl.appendChild(ast);
                 }
+
+                const container = document.createElement('div');
+                container.className = 'text-field-container';
+
                 const input = document.createElement('input');
                 input.type = type; input.name = name; input.id = name;
+                input.className = 'input-miticko';
                 if (required) { input.required = true; input.dataset.wasRequired = '1'; }
-                group.appendChild(lbl);
-                group.appendChild(input);
+
+                container.appendChild(input);
+                textField.appendChild(lbl);
+                textField.appendChild(container);
+                group.appendChild(textField);
                 return group;
             };
 
